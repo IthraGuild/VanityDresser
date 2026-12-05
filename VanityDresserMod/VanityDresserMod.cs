@@ -2,6 +2,7 @@
 using BepInEx;
 using UnityEngine;
 using BepInEx.Bootstrap;
+using BepInEx.Configuration;
 using BepInEx.Logging;
 
 namespace VanityDresserMod;
@@ -11,28 +12,43 @@ namespace VanityDresserMod;
 [BepInDependency("Soggy_Pancake.CommandLib")]
 public class VanityDresserMod : BaseUnityPlugin
 {
-    private static ManualLogSource _logger = null!;
-//    internal static ConfigEntry<bool> Enabled = null!;
-//    internal static ConfigEntry<string> Test = null!;
+    internal static ManualLogSource? Log;
+
+    internal static ConfigEntry<bool> NamespaceFirst = null!;
+    internal static ConfigEntry<string> DefaultNamespace = null!;
+    internal static ConfigEntry<bool> DefaultNamespaceIsSlot = null!;
+    
     private readonly Commands _command = new();
     
     public VanityDresserMod()
     {
-        _logger = base.Logger;
-//        Enabled = Config.Bind("General", "Enabled", true, "Does nothing for now.");
-//        Test = Config.Bind("Storage", "Test", string.Empty, "Does nothing for now.");
+        Log = base.Logger;
+        
+        NamespaceFirst = Config.Bind("Namespace", 
+            "NamespaceFirst", 
+            true, 
+            "When enabled, 2 argument commands are interpreted as <namespace> <outfit>, instead of <outfit> <namespace>.");
+        DefaultNamespace = Config.Bind("Namespace",
+            "DefaultNamespace",
+            "0",
+            "The namespace used when none is provided in a command. i.e. <outfit>");
+        DefaultNamespaceIsSlot = Config.Bind("Namespace",
+            "DefaultNamespaceIsSlot",
+            true,
+            "When enabled, sets the default namespace to the current character's slot number. e.g. Slot001 is \"1\"");
         UnityEngine.Debug.Log($"{ModInfo.NAME} constructed!");
     }
 
     private void Awake()
     {
-        UnityEngine.Debug.Log($"Hello from {ModInfo.NAME}!");
-        UnityEngine.Debug.Log($"Application version is ${Application.version}.");
-
+        Log?.LogInfo($"Initializing {ModInfo.NAME}...");
+        
         if (Chainloader.PluginInfos.ContainsKey("Soggy_Pancake.CommandLib"))
         {
             RegisterCommandLibCommands();
         }
+        
+        Log?.LogInfo("Done!");
     }
 
     [MethodImpl(MethodImplOptions.NoInlining | MethodImplOptions.NoOptimization)]
@@ -44,8 +60,8 @@ public class VanityDresserMod : BaseUnityPlugin
         }
         catch (Exception e)
         {
-            _logger.LogWarning("Failed to register commands for CommandLib! Please report this to the mod author!");
-            _logger.LogWarning($"Exception: {e}");
+            Log?.LogWarning("Failed to register commands for CommandLib! Please report this to the mod author!");
+            Log?.LogWarning($"Exception: {e}");
         }
     }
 }
