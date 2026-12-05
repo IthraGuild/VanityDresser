@@ -1,7 +1,7 @@
 <Project>
     <!-- Specify here the path to ATLYSS's install folder -->
     <PropertyGroup>
-        <AtlyssPath>D:\SteamLibrary\steamapps\common\ATLYSS\</AtlyssPath>
+        <AtlyssPath>/var/home/fyf/.local/share/Steam/steamapps/common/ATLYSS/</AtlyssPath>
     </PropertyGroup>
 
     <!-- Thunderstore configuration -->
@@ -9,9 +9,9 @@
         <!-- Create a package? -->
         <CreateThunderstorePackage>true</CreateThunderstorePackage>
 
-        <ThunderstorePackageName>TemplateMod</ThunderstorePackageName>
-        <ThunderstoreTeamName>Marioalexsan</ThunderstoreTeamName>
-        <ThunderstorePackageDescription>Template mod for ATLYSS.</ThunderstorePackageDescription>
+        <ThunderstorePackageName>Vanity_Dresser</ThunderstorePackageName>
+        <ThunderstoreTeamName>Ithra</ThunderstoreTeamName>
+        <ThunderstorePackageDescription>Prototype for saving vanity outfits.</ThunderstorePackageDescription>
         <ThunderstoreWebsite>https://store.steampowered.com/app/2768430/ATLYSS/</ThunderstoreWebsite>
     </PropertyGroup>
     <ItemGroup>
