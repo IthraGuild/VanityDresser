@@ -38,6 +38,11 @@
             <IncludeAssets>all</IncludeAssets>
             <PrivateAssets>all</PrivateAssets>
         </PackageReference>
+
+        <PackageReference Include="Microsoft.Unity.Analyzers" Version="1.28.0">
+            <PrivateAssets>all</PrivateAssets>
+            <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+        </PackageReference>
         
         <Reference Include="$(AtlyssManaged)Assembly-CSharp.dll" Publicize="true" Private="False" />
         <Reference Include="$(AtlyssManaged)UnityEngine.UI.dll" Private="False" />
@@ -49,6 +54,6 @@
         <!--
         <PackageReference Include="Nessie-EasySettings" Version="1.1.3" Private="False" />
         -->
-        <PackageReference Include="Soggy_Pancake-AtlyssCommandLib" Version="0.0.8" Private="False" />
+        <PackageReference Include="Soggy_Pancake-AtlyssCommandLib" Version="0.0.8" Publicize="true" Private="False" />
     </ItemGroup>
 </Project>
