@@ -7,7 +7,7 @@
         <Product>Vanity_Dresser</Product>
 
         <!-- Also set as plugin version and Thunderstore package version -->
-        <Version>0.1.0</Version>
+        <Version>0.2.0</Version>
         <PackageId>VanityDresserMod</PackageId>
     </PropertyGroup>
 

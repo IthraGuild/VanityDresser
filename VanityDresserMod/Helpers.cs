@@ -30,6 +30,20 @@ internal static class Helpers
     internal static string GetCurrentCharacterSlot => 
         (ProfileDataManager._current.SelectedFileIndex+1).ToString();
     
+    internal static string GetDefaultWardrobe => 
+        VanityDresserMod.DefaultWardrobeIsCharacterSlot.Value ? 
+        GetCurrentCharacterSlot :
+        VanityDresserMod.DefaultWardrobe.Value;
+
+    internal static string OrderOutfitWardrobe(string outfit, string? wardrobe) => 
+        wardrobe == null ? 
+        $"{outfit}" : 
+        (VanityDresserMod.WardrobeFirst.Value
+        ? $"{wardrobe} {outfit}"
+        : $"{outfit} {wardrobe}");
+
+    
+    
     internal static void UpdateVanity(VanityOutfit vanityData)
     {
         //Get & set the object by name for each slot

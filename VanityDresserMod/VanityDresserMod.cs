@@ -1,10 +1,8 @@
 ﻿using System.Runtime.CompilerServices;
 using BepInEx;
-using UnityEngine;
 using BepInEx.Bootstrap;
 using BepInEx.Configuration;
 using BepInEx.Logging;
-using UnityEngine.UIElements;
 
 namespace VanityDresserMod;
 
@@ -15,9 +13,9 @@ public class VanityDresserMod : BaseUnityPlugin
 {
     internal static ManualLogSource Log = null!;
 
-    internal static ConfigEntry<bool> NamespaceFirst = null!;
-    internal static ConfigEntry<string> DefaultNamespace = null!;
-    internal static ConfigEntry<bool> DefaultNamespaceIsCharacterSlot = null!;
+    internal static ConfigEntry<bool> WardrobeFirst = null!;
+    internal static ConfigEntry<string> DefaultWardrobe = null!;
+    internal static ConfigEntry<bool> DefaultWardrobeIsCharacterSlot = null!;
     
     private readonly Commands _command = new();
     
@@ -25,18 +23,18 @@ public class VanityDresserMod : BaseUnityPlugin
     {
         Log = base.Logger;
         
-        NamespaceFirst = Config.Bind("Namespace", 
-            "NamespaceFirst", 
-            true, 
-            $"When enabled, commands which support an optional namespace interpret the argument order as {Commands.TermOptionalNamespace} {Commands.TermOutfitName} instead of {Commands.TermOutfitName} {Commands.TermOptionalNamespace}.");
-        DefaultNamespace = Config.Bind("Namespace",
-            "DefaultNamespace",
-            "0",
-            $"When {Commands.TermOptionalNamespace} is omitted, this namespace is used. The namespace \"0\" can see ALL outfits in ALL namespaces, in addition to those within \"0\".");
-        DefaultNamespaceIsCharacterSlot = Config.Bind("Namespace",
-            "DefaultNamespaceIsCharacterSlot",
+        WardrobeFirst = Config.Bind("Wardrobe", 
+            "WardrobeFirst", 
+            false, 
+            $"When enabled, commands which support an optional wardrobe interpret the argument order as {Commands.TermOptionalWardrobe} {Commands.TermOutfit} instead of {Commands.TermOutfit} {Commands.TermOptionalWardrobe}.");
+        DefaultWardrobe = Config.Bind("Wardrobe",
+            "DefaultWardrobe",
+            "ATLYSS",
+            $"When {Commands.TermOptionalWardrobe} is omitted from a command, this wardrobe is used.");
+        DefaultWardrobeIsCharacterSlot = Config.Bind("Wardrobe",
+            "DefaultWardrobeIsCharacterSlot",
             true,
-            "When enabled, uses the current character's slot number as the default namespace instead of what's defined in DefaultNamespace. e.g. Slot01 is \"1\"");
+            $"When enabled, uses the current character's slot number as the default wardrobe instead of what's defined in {DefaultWardrobe.Definition.Key}. e.g. Slot01 is \"1\"");
         UnityEngine.Debug.Log($"{ModInfo.NAME} constructed!");
     }
 
@@ -44,9 +42,7 @@ public class VanityDresserMod : BaseUnityPlugin
     {
         Log.LogInfo($"Initializing {ModInfo.NAME}...");
 
-        //Need to sanitize DefaultNamespace
-//        DefaultNamespace.Value.IndexOfAny([' ', '\t', '\n', '\r']);
-//        if (DefaultNamespace.Value.Contains(WhiteSpace))
+        //Need to sanitize DefaultWardrobe
         if (Chainloader.PluginInfos.ContainsKey("Soggy_Pancake.CommandLib"))
         {
             RegisterCommandLibCommands();

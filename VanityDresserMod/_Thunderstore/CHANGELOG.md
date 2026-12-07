@@ -1,3 +1,22 @@
 # Changelog
 
-This file is used for the Thunderstore mod page changelog.
+## 0.2.0
+
+### WARNING
+- JSON serialization has changed. Your old save data will not work unless manually updated to include the new data.
+### Quality of Life
+- Prettified chat messages.
+- Added error handling & logging.
+- Added aliases for all commands. Each command has a 3 letter shorthand alias, in addition to synonyms.
+### Wardrobes
+- Added wardrobe field. Wardrobes act as folders for your outfits. By default, each character gets their own wardrobe.
+### Commands
+- Updated `/vd save`, `/vd load`, `/vd delete`, `/vd list` to optionally take a wardrobe argument.
+- Added `/vd listall`, `/vd reload`, `/vd wardrobefirst`, `/vd defaultwardrobe`, `/wardrobeischarslot`, and `/vd currentwardrobe` commands. See ReadMe for details.
+- Commands are now case-insensitive. Old save data, if manually updated to work, might still be case-sensitive.
+### Config
+- Added `DefaultWardrobe`, `WardrobeFirst`, and `DefaultWardrobeIsCharacterSlot` config settings. See config file for details.
+
+## 0.1.0
+
+- Initial public prototype.

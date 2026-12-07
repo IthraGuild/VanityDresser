@@ -19,50 +19,66 @@ internal class Commands
         ["lod", 
         "equip", 
         "wear"];
-    private const string CmdList = "list";
-    private readonly string[] _cmdListAlias = 
-        ["lst", 
-        "browse", 
-        "catalogue"];
     private const string CmdDelete = "delete";
     private readonly string[] _cmdDeleteAlias = 
         ["del", 
         "remove", 
         "burn"];
+    private const string CmdList = "list";
+    private readonly string[] _cmdListAlias = 
+        ["lst", 
+        "browse", 
+        "catalogue"];
+    private const string CmdListAll = "listAll";
+    private readonly string[] _cmdListAllAlias = 
+        ["lsa", 
+        "browseAll", 
+        "catalogueAll"];
     private const string CmdReload = "reload";
     private readonly string[] _cmdReloadAlias = 
         ["rld", 
         "initialize", 
         "init"];
-    private const string CmdNamespaceFirst = "namespaceFirst";
-    private readonly string[] _cmdNamespaceFirstAlias = 
-        ["nsf"];
-    private const string CmdDefaultNamespace = "defaultNamespace";
-    private readonly string[] _cmdDefaultNamespaceAlias = 
-        ["dns", 
-        "namespace", 
-        "ns"];
-    private const string CmdDefaultNamespaceIsCharacterSlot = "defaultNamespaceIsCharacterSlot";
-    private readonly string[] _cmdDefaultNamespaceIsCharacterSlotAlias = 
-        ["dcs", 
-        "namespaceIsSlot",
-        "namespaceIsCharacterSlot",
-        "namespaceIsCharSlot",
-        "namespaceIsChar",
-        "defaultNamespaceIsCharacter",
-        "defaultNamespaceIsChar",
-        "defaultNamespaceIsSlot", 
-        "defaultNamespaceIsCharSlot"];
+    private const string CmdWardrobeFirst = "wardrobeFirst";
+    private readonly string[] _cmdWardrobeFirstAlias = 
+        ["wdf",
+        "flipSyntax",
+        "syntaxFlip"];
+    private const string CmdDefaultWardrobe = "defaultWardrobe";
+    private readonly string[] _cmdDefaultWardrobeAlias = 
+        ["dwd",
+        "default"];
+    private const string CmdDefaultWardrobeIsCharacterSlot = "wardrobeIsCharSlot";
+    private readonly string[] _cmdDefaultWardrobeIsCharacterSlotAlias = 
+        ["wcs",
+        "char",
+        "character",
+        "charSlot",
+        "characterSlot",
+        "wardrobeIsSlot",
+        "wardrobeIsChar",
+        "wardrobeIsCharacterSlot",
+        "defaultWardrobeIsSlot", 
+        "defaultWardrobeIsChar",
+        "defaultWardrobeIsCharacter",
+        "defaultWardrobeIsCharSlot",
+        "defaultWardrobeIsCharacterSlot"];
+    private const string CmdCurrentWardrobe = "currentWardrobe";
+    private readonly string[] _cmdCurrentWardrobeAlias =
+        ["cwd",
+        "current"];
 
     //Common terms & phrases
     private const string TermUsage = "Usage: /";
-    private const string TermNamespace = "<namespace>";
-    internal const string TermOptionalNamespace = "<optional:namespace>";
-    internal const string TermOutfitName = "<outfitName>";
-    private static string PhraseOptionalNamespaceOutfitName => CfgNamespaceFirst ? 
-        $"{TermOptionalNamespace} {TermOutfitName}" : 
-        $"{TermOutfitName} {TermOptionalNamespace}";
-    private static string PhraseCommandUsage(string command) => $"{TermUsage}{ClrSys}{CmdRoot} {command}{ClrEnd} {ClrUsr}{PhraseOptionalNamespaceOutfitName}{ClrEnd}";
+    private const string TermWardrobe = "<wardrobe>";
+    internal const string TermOptionalWardrobe = "<optional:wardrobe>";
+    internal const string TermOutfit = "<outfit>";
+    private static string PhraseOptionalWardrobeOutfit => CfgWardrobeFirst ? 
+        $"{TermOptionalWardrobe} {TermOutfit}" : 
+        $"{TermOutfit} {TermOptionalWardrobe}";
+
+    private static string PhraseWardrobeFirstHelp => $"Switches {PhraseOptionalWardrobeOutfit} syntax order.";
+    private static string PhraseCommandUsage(string command) => $"{TermUsage}{ClrSys}{CmdRoot} {command}{ClrEnd} {ClrUsr}{PhraseOptionalWardrobeOutfit}{ClrEnd}";
     
     //Color coding
     private const string ClrEnd = "</color>";
@@ -80,28 +96,29 @@ internal class Commands
     private readonly Storage _data = new();
     
     //Config aliases
-    private static bool CfgNamespaceFirst
+    private static bool CfgWardrobeFirst
     {
-        get => VanityDresserMod.NamespaceFirst.Value;
-        set => VanityDresserMod.NamespaceFirst.Value = value;
+        get => VanityDresserMod.WardrobeFirst.Value;
+        set => VanityDresserMod.WardrobeFirst.Value = value;
     }
 
-    private static bool CfgDefaultNamespaceIsCharacterSlot
+    private static bool CfgDefaultWardrobeIsCharacterSlot
     {
-        get => VanityDresserMod.DefaultNamespaceIsCharacterSlot.Value;
-        set => VanityDresserMod.DefaultNamespaceIsCharacterSlot.Value = value;
+        get => VanityDresserMod.DefaultWardrobeIsCharacterSlot.Value;
+        set => VanityDresserMod.DefaultWardrobeIsCharacterSlot.Value = value;
     }
 
-    private static string CfgDefaultNamespace
+    private static string CfgDefaultWardrobe
     {
-        get => VanityDresserMod.DefaultNamespace.Value;
-        set => VanityDresserMod.DefaultNamespace.Value = value; //Sanitize?
+        get => VanityDresserMod.DefaultWardrobe.Value;
+        set => VanityDresserMod.DefaultWardrobe.Value = value; //Sanitize?
     }
     
     //ModCommand object references to update help messages at runtime
     private ModCommand? _saveCommand;
     private ModCommand? _loadCommand;
     private ModCommand? _deleteCommand;
+    private ModCommand? _wardrobeFirstCommand;
     
     [MethodImpl(MethodImplOptions.NoInlining | MethodImplOptions.NoOptimization)]
     internal void RegisterCommands()
@@ -115,75 +132,125 @@ internal class Commands
         CommandProvider.Root.RegisterAlias(CmdRootAlias, commandRoot);
         
         _saveCommand = commandRoot.RegisterCommand(CmdSave, 
-            "Saves your currently equipped vanity items as an outfit with the given name.", 
+            "Saves your current vanity items to an outfit.", 
             PhraseCommandUsage(CmdSave), 
             SaveCommand);
         commandRoot.RegisterAlias(_cmdSaveAlias, _saveCommand);
         _loadCommand = commandRoot.RegisterCommand(CmdLoad,
-            "Loads a saved outfit by name.",
+            "Loads an outfit.",
             PhraseCommandUsage(CmdLoad),
             LoadCommand);
         commandRoot.RegisterAlias(_cmdLoadAlias, _loadCommand);
-        commandRoot.RegisterAlias(_cmdListAlias,
-            commandRoot.RegisterCommand(CmdList, 
-            "Lists all saved outfits. Optionally lists all outfits within a given namespace.",
-            $"{TermUsage}{ClrSys}{CmdRoot} {CmdList}{ClrEnd} {ClrUsr}{TermOptionalNamespace}{ClrEnd}",
-            ListCommand));
         _deleteCommand = commandRoot.RegisterCommand(CmdDelete,
-            "Removes a saved outfit by name.",
+            "Removes an outfit.",
             PhraseCommandUsage(CmdDelete),
             DeleteCommand);
         commandRoot.RegisterAlias(_cmdDeleteAlias, _deleteCommand);
+        commandRoot.RegisterAlias(_cmdListAlias,
+            commandRoot.RegisterCommand(CmdList, 
+            "Lists all outfits within a wardrobe.",
+            $"{TermUsage}{ClrSys}{CmdRoot} {CmdList}{ClrEnd} {ClrUsr}{TermOptionalWardrobe}{ClrEnd}",
+            ListCommand));
+        commandRoot.RegisterAlias(_cmdListAllAlias,
+            commandRoot.RegisterCommand(CmdListAll, 
+            "Lists all outfits by wardrobe.",
+            $"{TermUsage}{ClrSys}{CmdRoot} {CmdListAll}{ClrEnd}",
+            ListAllCommand));
         commandRoot.RegisterAlias(_cmdReloadAlias,
             commandRoot.RegisterCommand(CmdReload,
             "Reloads outfit data from file.",
             $"{TermUsage}{ClrSys}{CmdRoot} {CmdReload}{ClrEnd}",
             ReloadCommand));
-        commandRoot.RegisterAlias(_cmdNamespaceFirstAlias,
-            commandRoot.RegisterCommand(CmdNamespaceFirst,
-            $"Toggles {VanityDresserMod.NamespaceFirst.Definition.Key} behavior; whether commands use {TermOptionalNamespace} {TermOutfitName} or {TermOutfitName} {TermOptionalNamespace} format.",
-            $"{TermUsage}{ClrSys}{CmdRoot} {CmdNamespaceFirst}{ClrEnd}",
-            NamespaceFirstCommand));
-        commandRoot.RegisterAlias(_cmdDefaultNamespaceAlias,
-            commandRoot.RegisterCommand(CmdDefaultNamespace,
-            $"Sets the {VanityDresserMod.DefaultNamespace.Definition.Key} string; what namespace is used when none is provided.",
-            $"{TermUsage}{ClrSys}{CmdRoot} {CmdDefaultNamespace}{ClrEnd} {ClrUsr}{TermNamespace}{ClrEnd}",
-            DefaultNamespaceCommand));
-        commandRoot.RegisterAlias(_cmdDefaultNamespaceIsCharacterSlotAlias,
-            commandRoot.RegisterCommand(CmdDefaultNamespaceIsCharacterSlot,
-            $"Toggles {VanityDresserMod.DefaultNamespaceIsCharacterSlot.Definition.Key} behavior; does what it says on the tin. Overrides {VanityDresserMod.DefaultNamespace.Definition.Key} setting.",
-            $"{TermUsage}{ClrSys}{CmdRoot} {CmdDefaultNamespaceIsCharacterSlot}{ClrEnd}",
-            DefaultNamespaceIsCharacterSlotCommand));
+        _wardrobeFirstCommand = commandRoot.RegisterCommand(CmdWardrobeFirst,
+            PhraseWardrobeFirstHelp,
+            $"{TermUsage}{ClrSys}{CmdRoot} {CmdWardrobeFirst}{ClrEnd}",
+            WardrobeFirstCommand);
+        commandRoot.RegisterAlias(_cmdWardrobeFirstAlias, _wardrobeFirstCommand);
+        commandRoot.RegisterAlias(_cmdDefaultWardrobeAlias,
+            commandRoot.RegisterCommand(CmdDefaultWardrobe,
+            $"Set what wardrobe is used when none is given.",
+            $"{TermUsage}{ClrSys}{CmdRoot} {CmdDefaultWardrobe}{ClrEnd} {ClrUsr}{TermWardrobe}{ClrEnd}",
+            DefaultWardrobeCommand));
+        commandRoot.RegisterAlias(_cmdDefaultWardrobeIsCharacterSlotAlias,
+            commandRoot.RegisterCommand(CmdDefaultWardrobeIsCharacterSlot,
+            $"Overrides {VanityDresserMod.DefaultWardrobe.Definition.Key} to be character's slot.",
+            $"{TermUsage}{ClrSys}{CmdRoot} {CmdDefaultWardrobeIsCharacterSlot}{ClrEnd}",
+            DefaultWardrobeIsCharacterSlotCommand));
+        commandRoot.RegisterAlias(_cmdCurrentWardrobeAlias,
+            commandRoot.RegisterCommand(CmdCurrentWardrobe,
+            $"Displays {VanityDresserMod.DefaultWardrobe.Definition.Key} and {VanityDresserMod.DefaultWardrobeIsCharacterSlot.Definition.Key}'s state.",
+            $"{TermUsage}{ClrSys}{CmdRoot} {CmdCurrentWardrobe}{ClrEnd}",
+            CurrentWardrobeCommand));
     }
 
     private bool SaveCommand(Caller caller, string[] args)
     {
-        if (args.Length is < 1 or > 2)
+        string outfit = null!;
+        string? wardrobe = null;
+        
+        //This code block appears multiple times,
+        //but I'm not quite sure how to factor it out into a helper function due to how many variables it'd require
+        switch (args.Length)
         {
-            Utils.NotifyCaller(caller, InvalidArgLength("1-2", args.Length));
-            return false;
+            case 1:
+                outfit = args[0];
+                break;
+            case 2:
+                if (VanityDresserMod.WardrobeFirst.Value)
+                {
+                    wardrobe = args[0];
+                    outfit = args[1];
+                }
+                else
+                {
+                    outfit = args[0];
+                    wardrobe = args[1];
+                }
+                break;
+            default:
+                Utils.NotifyCaller(caller, InvalidArgLength("1-2", args.Length));
+                return false;
         }
 
-        Utils.NotifyCaller(caller, 
-            _data.Save(args[0]) ? 
-                $"New outfit saved as {ClrUsr}{args[0]}{ClrEnd}." : 
-                $"{ClrErr}Outfit {ClrEnd}{ClrUsr}{args[0]}{ClrEnd}{ClrErr} already exists.{ClrEnd}");
-        
+        Utils.NotifyCaller(caller,
+            _data.Save(outfit, wardrobe)
+                ? $"Saved outfit {ClrUsr}{Helpers.OrderOutfitWardrobe(outfit, wardrobe)}{ClrEnd}."
+                : $"{ClrErr}Outfit {ClrEnd}{ClrUsr}{Helpers.OrderOutfitWardrobe(outfit, wardrobe)}{ClrEnd}{ClrErr} already exists.{ClrEnd}");
+
         return true;
     }
 
     private bool LoadCommand(Caller caller, string[] args)
     {
-        if (args.Length is < 1 or > 2)
+        string outfit = null!;
+        string? wardrobe = null;
+        
+        switch (args.Length)
         {
-            Utils.NotifyCaller(caller, InvalidArgLength("1-2", args.Length));
-            return false;
+            case 1:
+                outfit = args[0];
+                break;
+            case 2:
+                if (VanityDresserMod.WardrobeFirst.Value)
+                {
+                    wardrobe = args[0];
+                    outfit = args[1];
+                }
+                else
+                {
+                    outfit = args[0];
+                    wardrobe = args[1];
+                }
+                break;
+            default:
+                Utils.NotifyCaller(caller, InvalidArgLength("1-2", args.Length));
+                return false;
         }
         
         Utils.NotifyCaller(caller, 
-            _data.Load(args[0]) ? 
-                $"Loaded outfit {ClrUsr}{args[0]}{ClrEnd}." : 
-                $"{ClrErr}Outfit {ClrEnd}{ClrUsr}{args[0]}{ClrEnd}{ClrErr} does not exist.{ClrEnd}");
+            _data.Load(outfit, wardrobe) ? 
+                $"Loaded outfit {ClrUsr}{Helpers.OrderOutfitWardrobe(outfit, wardrobe)}{ClrEnd}." : 
+                $"{ClrErr}Outfit {ClrEnd}{ClrUsr}{Helpers.OrderOutfitWardrobe(outfit, wardrobe)}{ClrEnd}{ClrErr} does not exist.{ClrEnd}");
 
         return true;
     }
@@ -191,36 +258,84 @@ internal class Commands
 
     private bool ListCommand(Caller caller, string[] args)
     {
-        if (args.Length is < 0 or > 1)
-        {
-            Utils.NotifyCaller(caller, InvalidArgLength("0-1", args.Length));
-            return false;
-        }
-
         var message = new StringBuilder();
-        message.AppendLine("List of outfits:");
-        foreach (var entry in _data.GetOutfitNames())
+        List<string> names = null!;
+        switch (args.Length)
         {
-            message.AppendLine(entry);
+            case 0:
+                message.AppendLine($"{ClrUsr}{Helpers.GetDefaultWardrobe}{ClrEnd}'s outfits:");
+                names = _data.GetOutfitNames();
+                break;
+            case 1:
+                message.AppendLine($"{ClrUsr}{args[0]}{ClrEnd}'s outfits:");
+                names = _data.GetOutfitNames(args[0]);
+                break;
+            default:
+                Utils.NotifyCaller(caller, InvalidArgLength("0-1", args.Length));
+                return false;
         }
 
+        foreach (var entry in names)
+        {
+            message.AppendLine($"{ClrUsr}{entry}{ClrEnd}");
+        }
+        VanityDresserMod.Log.LogInfo($"{message}");
         Utils.NotifyCaller(caller, $"{message}");
 
         return true;
     }
 
-    private bool DeleteCommand(Caller caller, string[] args)
+    private bool ListAllCommand(Caller caller, string[] args)
     {
-        if (args.Length is < 1 or > 2)
+        if (args.Length != 0)
         {
-            Utils.NotifyCaller(caller, InvalidArgLength("1-2", args.Length));
+            Utils.NotifyCaller(caller, InvalidArgLength("0", args.Length));
             return false;
         }
         
+        var message = new StringBuilder();
+        message.AppendLine("All outfits:");
+        foreach (var entry in _data.GetAllOutfitNames())
+        {
+            message.AppendLine($"{ClrUsr}{entry}{ClrEnd}");
+        }
+        VanityDresserMod.Log.LogInfo($"{message}");
+        Utils.NotifyCaller(caller, $"{message}");
+        
+        return true;
+    }
+
+    private bool DeleteCommand(Caller caller, string[] args)
+    {
+        string outfit = null!;
+        string? wardrobe = null;
+        
+        switch (args.Length)
+        {
+            case 1:
+                outfit = args[0];
+                break;
+            case 2:
+                if (VanityDresserMod.WardrobeFirst.Value)
+                {
+                    wardrobe = args[0];
+                    outfit = args[1];
+                }
+                else
+                {
+                    outfit = args[0];
+                    wardrobe = args[1];
+                }
+                break;
+            default:
+                Utils.NotifyCaller(caller, InvalidArgLength("1-2", args.Length));
+                return false;
+        }
+        
         Utils.NotifyCaller(caller, 
-            _data.Delete(args[0]) ? 
-                $"Removed outfit {ClrUsr}{args[0]}{ClrEnd}." : 
-                $"{ClrErr}Outfit {ClrEnd}{ClrUsr}{args[0]}{ClrEnd}{ClrErr} does not exist.{ClrEnd}");
+            _data.Delete(outfit, wardrobe) ? 
+                $"Removed outfit {ClrUsr}{Helpers.OrderOutfitWardrobe(outfit, wardrobe)}{ClrEnd}." : 
+                $"{ClrErr}Outfit {ClrEnd}{ClrUsr}{Helpers.OrderOutfitWardrobe(outfit, wardrobe)}{ClrEnd}{ClrErr} does not exist.{ClrEnd}");
 
         return true;
     }
@@ -241,7 +356,7 @@ internal class Commands
         return true;
     }
 
-    private bool NamespaceFirstCommand(Caller caller, string[] args)
+    private bool WardrobeFirstCommand(Caller caller, string[] args)
     {
         if (args.Length > 0)
         {
@@ -249,20 +364,21 @@ internal class Commands
             return false;
         }
         
-        CfgNamespaceFirst = !CfgNamespaceFirst;
+        CfgWardrobeFirst = !CfgWardrobeFirst;
         
         //Update help messages
         _saveCommand?.DetailedHelpMessage = PhraseCommandUsage(CmdSave);
         _loadCommand?.DetailedHelpMessage = PhraseCommandUsage(CmdLoad);
         _deleteCommand?.DetailedHelpMessage = PhraseCommandUsage(CmdDelete);
+        _wardrobeFirstCommand?.HelpMessage = PhraseWardrobeFirstHelp;
         
         Utils.NotifyCaller(caller, 
-            $"{ClrSys}{VanityDresserMod.NamespaceFirst.Definition.Key}{ClrEnd} has been set to {ClrUsr}{CfgNamespaceFirst}{ClrEnd}.");
+            $"{ClrSys}{VanityDresserMod.WardrobeFirst.Definition.Key}{ClrEnd} set to {ClrUsr}{CfgWardrobeFirst}{ClrEnd}.");
         
         return true;
     }
 
-    private static bool DefaultNamespaceIsCharacterSlotCommand(Caller caller, string[] args)
+    private static bool DefaultWardrobeIsCharacterSlotCommand(Caller caller, string[] args)
     {
         if (args.Length > 0)
         {
@@ -270,14 +386,14 @@ internal class Commands
             return false;
         }
         
-        CfgDefaultNamespaceIsCharacterSlot = !CfgDefaultNamespaceIsCharacterSlot;
+        CfgDefaultWardrobeIsCharacterSlot = !CfgDefaultWardrobeIsCharacterSlot;
         Utils.NotifyCaller(caller, 
-            $"{ClrSys}{VanityDresserMod.DefaultNamespaceIsCharacterSlot.Definition.Key}{ClrEnd} has been set to {ClrUsr}{CfgDefaultNamespaceIsCharacterSlot}{ClrEnd}.");
+            $"{ClrSys}{VanityDresserMod.DefaultWardrobeIsCharacterSlot.Definition.Key}{ClrEnd} set to {ClrUsr}{CfgDefaultWardrobeIsCharacterSlot}{ClrEnd}.");
         
         return true;
     }
 
-    private static bool DefaultNamespaceCommand(Caller caller, string[] args)
+    private static bool DefaultWardrobeCommand(Caller caller, string[] args)
     {
         if (args.Length != 1)
         {
@@ -285,9 +401,23 @@ internal class Commands
             return false;
         }
         
-        CfgDefaultNamespace = args[0];
+        CfgDefaultWardrobe = args[0];
         Utils.NotifyCaller(caller, 
-            $"{ClrSys}{VanityDresserMod.DefaultNamespace.Definition.Key}{ClrEnd} has been set to {ClrUsr}{CfgDefaultNamespace}{ClrEnd}.");
+            $"{ClrSys}{VanityDresserMod.DefaultWardrobe.Definition.Key}{ClrEnd} set to {ClrUsr}{CfgDefaultWardrobe}{ClrEnd}.");
+
+        return true;
+    }
+
+    private static bool CurrentWardrobeCommand(Caller caller, string[] args)
+    {
+        if (args.Length > 0)
+        {
+            Utils.NotifyCaller(caller, InvalidArgLength("0", args.Length));
+            return false;
+        }
+        
+        Utils.NotifyCaller(caller,
+            $"{ClrUsr}{Helpers.GetDefaultWardrobe}{ClrEnd} : {ClrUsr}{CfgDefaultWardrobeIsCharacterSlot}{ClrEnd}");
 
         return true;
     }

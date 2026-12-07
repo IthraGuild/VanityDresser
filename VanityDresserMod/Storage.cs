@@ -5,7 +5,8 @@ namespace VanityDresserMod;
 
 internal class Storage
 {
-    private Dictionary<string, VanityOutfit> _outfitDict = new();
+    //<wardrobe, <name, outfit>>
+    private Dictionary<string, Dictionary<string, VanityOutfit>> _outfitDict = new(StringComparer.OrdinalIgnoreCase);
     
     private static string OutfitDataDirectory => 
         Path.Combine(Path.GetDirectoryName(Paths.ExecutablePath)!, 
@@ -62,20 +63,12 @@ internal class Storage
         var stash = _outfitDict;
         try
         {
-            _outfitDict = 
-                JsonConvert.DeserializeObject<Dictionary<string, VanityOutfit>>(
-                    File.ReadAllText(OutfitDataFile)
-                    )!; //Suppress null warning because we check for null later
+            JsonConvert.PopulateObject(File.ReadAllText(OutfitDataFile), _outfitDict);
         }
         catch (Exception e)
         {
             success = false;
             VanityDresserMod.Log.LogError("Unable to load cache from JSON file. Exception: " + e.Message);
-        }
-        if (_outfitDict == null)
-        {
-            success = false;
-            VanityDresserMod.Log.LogError("JSON deserialization returned a null object.");
         }
 
         if (success)
@@ -91,51 +84,87 @@ internal class Storage
         return success;
     }
 
-    internal bool Save(string outfitName)
+    internal bool Save(string outfit, string? wardrobe = null)
     {
-        if (!_outfitDict.TryAdd(outfitName, 
+        wardrobe ??= Helpers.GetDefaultWardrobe;
+
+        if (!_outfitDict.ContainsKey(wardrobe))
+        {
+            //The instantiation has to be split out or else the attribute won't stick
+            var temp = new Dictionary<string, VanityOutfit>(StringComparer.OrdinalIgnoreCase);
+            _outfitDict.Add(wardrobe, temp);
+        }
+
+        if (!_outfitDict[wardrobe].TryAdd(outfit,
                 new VanityOutfit(Player._mainPlayer._pEquipment._vanitySyncStruct)))
         {
-            VanityDresserMod.Log.LogInfo($"{outfitName} already exists in cache, aborting save.");
+            VanityDresserMod.Log.LogInfo($"{wardrobe} :: {outfit} already exists in cache, aborting save.");
             return false;
         }
-        VanityDresserMod.Log.LogInfo($"{outfitName} saved to cache.");
-        
+        VanityDresserMod.Log.LogInfo($"{wardrobe} :: {outfit} saved to cache.");
+
         SaveFile();
-        
+
         return true;
-    }
-    
-    internal bool Load(string outfitName)
-    {
-        if (!_outfitDict.TryGetValue(outfitName, out var vanity))
-        {
-            VanityDresserMod.Log.LogInfo($"{outfitName} not found in cache, aborting load.");
-            return false;
-        }
-        
-        Helpers.UpdateVanity(vanity);
-        VanityDresserMod.Log.LogInfo($"Loaded {outfitName} from cache.");
-        
-        return true;
-    }
-    
-    internal List<string> GetOutfitNames()
-    {
-        return _outfitDict.Keys.ToList();
     }
 
-    internal bool Delete(string outfitName)
+    internal bool Load(string outfit, string? wardrobe = null)
     {
-        if (!_outfitDict.Remove(outfitName))
+        wardrobe ??= Helpers.GetDefaultWardrobe;
+
+        if (!_outfitDict.ContainsKey(wardrobe) ||
+            !_outfitDict[wardrobe].TryGetValue(outfit, out var vanity))
         {
-            VanityDresserMod.Log.LogInfo($"{outfitName} not found in cache, aborting delete.");
+            VanityDresserMod.Log.LogInfo($"{wardrobe} :: {outfit} not found in cache, aborting load.");
             return false;
         }
-        VanityDresserMod.Log.LogInfo($"{outfitName} deleted from cache.");
+
+        Helpers.UpdateVanity(vanity);
+        VanityDresserMod.Log.LogInfo($"Loaded {wardrobe} :: {outfit} from cache.");
+
+        return true;
+    }
+
+    //Needs to be updated to indicate namespace and/or filter by it
+    internal List<string> GetOutfitNames(string? wardrobe = null)
+    {
+        wardrobe ??= Helpers.GetDefaultWardrobe;
+
+        return _outfitDict.TryGetValue(wardrobe, out var outfits) ? outfits.Keys.ToList() : [];
+    }
+
+    internal List<string> GetAllOutfitNames()
+    {
+        List<string> names = [];
+
+        foreach (var wardrobe in _outfitDict)
+        {
+            foreach (var outfit in wardrobe.Value)
+            {
+                names.Add($"{Helpers.OrderOutfitWardrobe(outfit.Key, wardrobe.Key)}");
+            }
+        }
         
+        return names;
+    }
+
+    internal bool Delete(string outfit, string? wardrobe = null)
+    {
+        wardrobe ??= Helpers.GetDefaultWardrobe;
+
+        if (!_outfitDict.ContainsKey(wardrobe) || !_outfitDict[wardrobe].Remove(outfit))
+        {
+            VanityDresserMod.Log.LogInfo($"{wardrobe} :: {outfit} not found in cache, aborting delete.");
+            return false;
+        }
+        VanityDresserMod.Log.LogInfo($"{wardrobe} :: {outfit} deleted from cache.");
+        if (_outfitDict[wardrobe].Count == 0 && !_outfitDict.Remove(wardrobe))
+        {
+            VanityDresserMod.Log.LogWarning($"Wardrobe {wardrobe} is empty but unable to be removed.");
+        }
+
         SaveFile();
-        
+
         return true;
     }
 }
