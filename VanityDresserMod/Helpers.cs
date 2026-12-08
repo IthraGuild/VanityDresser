@@ -1,4 +1,4 @@
-namespace VanityDresserMod;
+namespace VanityDresser;
 
 internal static class Helpers
 {
@@ -31,14 +31,14 @@ internal static class Helpers
         (ProfileDataManager._current.SelectedFileIndex+1).ToString();
     
     internal static string GetDefaultWardrobe => 
-        VanityDresserMod.DefaultWardrobeIsCharacterSlot.Value ? 
+        VanityDresser.DefaultWardrobeIsCharacterSlot.Value ? 
         GetCurrentCharacterSlot :
-        VanityDresserMod.DefaultWardrobe.Value;
+        VanityDresser.DefaultWardrobe.Value;
 
     internal static string OrderOutfitWardrobe(string outfit, string? wardrobe) => 
         wardrobe == null ? 
         $"{outfit}" : 
-        (VanityDresserMod.WardrobeFirst.Value
+        (VanityDresser.WardrobeFirst.Value
         ? $"{wardrobe} {outfit}"
         : $"{outfit} {wardrobe}");
 
@@ -53,63 +53,63 @@ internal static class Helpers
         if (item && item != Player._mainPlayer._pEquipment._equips[Slot[Slots.Helm]]._vanityEquip)
         {
             Player._mainPlayer._pEquipment._equips[Slot[Slots.Helm]]._vanityEquip = item;
-            VanityDresserMod.Log.LogDebug(_successDebug(Slot[Slots.Helm], vanityData.Helm));
+            VanityDresser.Log.LogDebug(_successDebug(Slot[Slots.Helm], vanityData.Helm));
         }
         else
         {
-            VanityDresserMod.Log.LogDebug(_failureDebug(Slot[Slots.Helm], vanityData.Helm));
+            VanityDresser.Log.LogDebug(_failureDebug(Slot[Slots.Helm], vanityData.Helm));
         }
         item = (ScriptableEquipment)(GameManager._current.Locate_Item(vanityData.Chest));
         if (item && item != Player._mainPlayer._pEquipment._equips[Slot[Slots.Chest]]._vanityEquip)
         {
             Player._mainPlayer._pEquipment._equips[Slot[Slots.Chest]]._vanityEquip = item;
-            VanityDresserMod.Log.LogDebug(_successDebug(Slot[Slots.Chest], vanityData.Chest));
+            VanityDresser.Log.LogDebug(_successDebug(Slot[Slots.Chest], vanityData.Chest));
         }
         else
         {
-            VanityDresserMod.Log.LogDebug(_failureDebug(Slot[Slots.Chest], vanityData.Chest));
+            VanityDresser.Log.LogDebug(_failureDebug(Slot[Slots.Chest], vanityData.Chest));
         }
         item = (ScriptableEquipment)(GameManager._current.Locate_Item(vanityData.Leggings));
         if (item && item != Player._mainPlayer._pEquipment._equips[Slot[Slots.Leggings]]._vanityEquip)
         {
             Player._mainPlayer._pEquipment._equips[Slot[Slots.Leggings]]._vanityEquip = item;
-            VanityDresserMod.Log.LogDebug(_successDebug(Slot[Slots.Leggings], vanityData.Leggings));
+            VanityDresser.Log.LogDebug(_successDebug(Slot[Slots.Leggings], vanityData.Leggings));
         }
         else
         {
-            VanityDresserMod.Log.LogDebug(_failureDebug(Slot[Slots.Leggings], vanityData.Leggings));
+            VanityDresser.Log.LogDebug(_failureDebug(Slot[Slots.Leggings], vanityData.Leggings));
         }
         item = (ScriptableEquipment)(GameManager._current.Locate_Item(vanityData.Cape));
         if (item && item != Player._mainPlayer._pEquipment._equips[Slot[Slots.Cape]]._vanityEquip)
         {
             Player._mainPlayer._pEquipment._equips[Slot[Slots.Cape]]._vanityEquip = item;
-            VanityDresserMod.Log.LogDebug(_successDebug(Slot[Slots.Cape], vanityData.Cape));
+            VanityDresser.Log.LogDebug(_successDebug(Slot[Slots.Cape], vanityData.Cape));
         }
         else
         {
-            VanityDresserMod.Log.LogDebug(_failureDebug(Slot[Slots.Cape], vanityData.Cape));
+            VanityDresser.Log.LogDebug(_failureDebug(Slot[Slots.Cape], vanityData.Cape));
         }
         item = (ScriptableEquipment)(GameManager._current.Locate_Item(vanityData.Shield));
         if (item && item != Player._mainPlayer._pEquipment._equips[Slot[Slots.Shield]]._vanityEquip)
         {
             Player._mainPlayer._pEquipment._equips[Slot[Slots.Shield]]._vanityEquip = item;
-            VanityDresserMod.Log.LogDebug(_successDebug(Slot[Slots.Shield], vanityData.Shield));
+            VanityDresser.Log.LogDebug(_successDebug(Slot[Slots.Shield], vanityData.Shield));
         }
         else
         {
-            VanityDresserMod.Log.LogDebug(_failureDebug(Slot[Slots.Shield], vanityData.Shield));
+            VanityDresser.Log.LogDebug(_failureDebug(Slot[Slots.Shield], vanityData.Shield));
         }
         
         //This updates the inventory icons if you were looking at them
         //Not needed if the inventory isn't open but also not harmful either
-        VanityDresserMod.Log.LogDebug("Refreshing inventory icons...");
+        VanityDresser.Log.LogDebug("Refreshing inventory icons...");
         TabMenu._current._itemCell.Refresh_EquipCells();
         //Performs the most important part:  S P A R K L E S
-        VanityDresserMod.Log.LogDebug("Creating sparkles...");
+        VanityDresser.Log.LogDebug("Creating sparkles...");
         Player._mainPlayer._pEquipment._pVisual.Cmd_VanitySparkleEffect();
         //Syncs the changed vanity struct with other players
-        VanityDresserMod.Log.LogDebug("Syncing vanity struct...");
+        VanityDresser.Log.LogDebug("Syncing vanity struct...");
         Player._mainPlayer._pEquipment.Init_SendVanityStruct();
-        VanityDresserMod.Log.LogDebug("UpdateVanity done!");
+        VanityDresser.Log.LogDebug("UpdateVanity done!");
     }
 }

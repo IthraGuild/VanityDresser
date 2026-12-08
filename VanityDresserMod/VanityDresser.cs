@@ -3,13 +3,15 @@ using BepInEx;
 using BepInEx.Bootstrap;
 using BepInEx.Configuration;
 using BepInEx.Logging;
+using Nessie.ATLYSS.EasySettings;
 
-namespace VanityDresserMod;
+namespace VanityDresser;
 
 [BepInPlugin(ModInfo.GUID, ModInfo.NAME, ModInfo.VERSION)]
 [BepInProcess("ATLYSS.exe")]
 [BepInDependency("Soggy_Pancake.CommandLib")]
-public class VanityDresserMod : BaseUnityPlugin
+[BepInDependency("EasySettings", BepInDependency.DependencyFlags.SoftDependency)]
+public class VanityDresser : BaseUnityPlugin
 {
     internal static ManualLogSource Log = null!;
 
@@ -19,9 +21,9 @@ public class VanityDresserMod : BaseUnityPlugin
     
     private readonly Commands _command = new();
     
-    public VanityDresserMod()
+    public VanityDresser()
     {
-        Log = base.Logger;
+        Log = Logger;
         
         WardrobeFirst = Config.Bind("Wardrobe", 
             "WardrobeFirst", 
@@ -47,6 +49,11 @@ public class VanityDresserMod : BaseUnityPlugin
         {
             RegisterCommandLibCommands();
         }
+
+        if (Chainloader.PluginInfos.ContainsKey("EasySettings"))
+        {
+            RegisterEasySettings();
+        }
         
         Log.LogInfo("Done!");
     }
@@ -60,7 +67,33 @@ public class VanityDresserMod : BaseUnityPlugin
         }
         catch (Exception e)
         {
-            Log.LogWarning("Failed to register commands for CommandLib! Please report this to the mod author!");
+            Log.LogError("Failed to register commands for CommandLib! Please report this to the mod author!");
+            Log.LogError($"Exception: {e}");
+        }
+    }
+
+    [MethodImpl(MethodImplOptions.NoInlining | MethodImplOptions.NoOptimization)]
+    private void RegisterEasySettings()
+    {
+        try
+        {
+            Settings.OnInitialized.AddListener(() =>
+            {
+                var tab = Settings.ModTab;
+                tab.AddHeader(ModInfo.NAME);
+                tab.AddToggle("Toggle Wardrobe First Syntax", WardrobeFirst);
+                tab.AddTextField("Default Wardrobe", DefaultWardrobe, "Wardrobe...");
+                tab.AddToggle("Override Default with Current Character Slot", DefaultWardrobeIsCharacterSlot);
+            });
+            Settings.OnApplySettings.AddListener(() =>
+            {
+                Config.Save();
+                _command.UpdateHelpText();
+            });
+        }
+        catch (Exception e)
+        {
+            Log.LogWarning("Failed to register settings for EasySettings! Please report this to the mod author!");
             Log.LogWarning($"Exception: {e}");
         }
     }

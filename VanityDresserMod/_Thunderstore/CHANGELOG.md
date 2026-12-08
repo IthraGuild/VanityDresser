@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.3.0
+
+### EasySettings
+- Added EasySettings integration for `DefaultWardrobe`, `WardrobeFirst`, and `DefaultWardrobeIsCharacterSlot`.
+### Commands
+- Removed `/vd wardrobefirst`, `/vd defaultwardrobe`, `/wardrobeischarslot`, and `/vd currentwardrobe` in favor of EasySettings integration.
+- Fixed inconsistent case-sensitivity by rewriting deserialization code.
+### Config
+- Renamed config file from `VanityDresserMod` to `VanityDresser`, which is technically a breaking change.
+
 ## 0.2.0
 
 ### WARNING

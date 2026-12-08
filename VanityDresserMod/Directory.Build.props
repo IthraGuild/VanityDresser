@@ -12,7 +12,7 @@
         <ThunderstorePackageName>Vanity_Dresser</ThunderstorePackageName>
         <ThunderstoreTeamName>Ithra</ThunderstoreTeamName>
         <ThunderstorePackageDescription>Prototype for saving vanity outfits.</ThunderstorePackageDescription>
-        <ThunderstoreWebsite>https://store.steampowered.com/app/2768430/ATLYSS/</ThunderstoreWebsite>
+        <ThunderstoreWebsite>https://github.com/IthraGuild/VanityDresser/tree/vanity_dresser</ThunderstoreWebsite>
     </PropertyGroup>
     <ItemGroup>
         <!-- Thunderstore dependency strings -->

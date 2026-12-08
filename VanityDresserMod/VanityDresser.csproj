@@ -7,13 +7,13 @@
         <Product>Vanity_Dresser</Product>
 
         <!-- Also set as plugin version and Thunderstore package version -->
-        <Version>0.2.0</Version>
-        <PackageId>VanityDresserMod</PackageId>
+        <Version>0.3.0</Version>
+        <PackageId>VanityDresser</PackageId>
     </PropertyGroup>
 
     <!-- Generic assembly info. -->
     <PropertyGroup>
-        <RootNamespace>VanityDresserMod</RootNamespace> <!-- Set this to your own root namespace -->
+        <RootNamespace>VanityDresser</RootNamespace> <!-- Set this to your own root namespace -->
         <DebugSymbols>true</DebugSymbols>
         <DebugType>embedded</DebugType>
         <TargetFramework>netstandard2.1</TargetFramework>
@@ -51,9 +51,7 @@
         <Reference Include="$(AtlyssManaged)com.rlabrecque.steamworks.net.dll" Private="False" />
 
         <!-- Reference mod packages from Thunderstore like this (works as if it's a NuGet package): -->
-        <!--
-        <PackageReference Include="Nessie-EasySettings" Version="1.1.3" Private="False" />
-        -->
         <PackageReference Include="Soggy_Pancake-AtlyssCommandLib" Version="0.0.8" Publicize="true" Private="False" />
+        <PackageReference Include="Nessie-EasySettings" Version="1.3.0" Private="False" />
     </ItemGroup>
 </Project>

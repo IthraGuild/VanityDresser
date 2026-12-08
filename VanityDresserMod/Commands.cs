@@ -2,7 +2,7 @@ using System.Runtime.CompilerServices;
 using System.Text;
 using AtlyssCommandLib.API;
 
-namespace VanityDresserMod;
+namespace VanityDresser;
 
 internal class Commands
 {
@@ -39,45 +39,15 @@ internal class Commands
         ["rld", 
         "initialize", 
         "init"];
-    private const string CmdWardrobeFirst = "wardrobeFirst";
-    private readonly string[] _cmdWardrobeFirstAlias = 
-        ["wdf",
-        "flipSyntax",
-        "syntaxFlip"];
-    private const string CmdDefaultWardrobe = "defaultWardrobe";
-    private readonly string[] _cmdDefaultWardrobeAlias = 
-        ["dwd",
-        "default"];
-    private const string CmdDefaultWardrobeIsCharacterSlot = "wardrobeIsCharSlot";
-    private readonly string[] _cmdDefaultWardrobeIsCharacterSlotAlias = 
-        ["wcs",
-        "char",
-        "character",
-        "charSlot",
-        "characterSlot",
-        "wardrobeIsSlot",
-        "wardrobeIsChar",
-        "wardrobeIsCharacterSlot",
-        "defaultWardrobeIsSlot", 
-        "defaultWardrobeIsChar",
-        "defaultWardrobeIsCharacter",
-        "defaultWardrobeIsCharSlot",
-        "defaultWardrobeIsCharacterSlot"];
-    private const string CmdCurrentWardrobe = "currentWardrobe";
-    private readonly string[] _cmdCurrentWardrobeAlias =
-        ["cwd",
-        "current"];
 
     //Common terms & phrases
     private const string TermUsage = "Usage: /";
-    private const string TermWardrobe = "<wardrobe>";
     internal const string TermOptionalWardrobe = "<optional:wardrobe>";
     internal const string TermOutfit = "<outfit>";
-    private static string PhraseOptionalWardrobeOutfit => CfgWardrobeFirst ? 
+    private static string PhraseOptionalWardrobeOutfit => VanityDresser.WardrobeFirst.Value ? 
         $"{TermOptionalWardrobe} {TermOutfit}" : 
         $"{TermOutfit} {TermOptionalWardrobe}";
 
-    private static string PhraseWardrobeFirstHelp => $"Switches {PhraseOptionalWardrobeOutfit} syntax order.";
     private static string PhraseCommandUsage(string command) => $"{TermUsage}{ClrSys}{CmdRoot} {command}{ClrEnd} {ClrUsr}{PhraseOptionalWardrobeOutfit}{ClrEnd}";
     
     //Color coding
@@ -95,30 +65,18 @@ internal class Commands
     //Cache and file management
     private readonly Storage _data = new();
     
-    //Config aliases
-    private static bool CfgWardrobeFirst
-    {
-        get => VanityDresserMod.WardrobeFirst.Value;
-        set => VanityDresserMod.WardrobeFirst.Value = value;
-    }
-
-    private static bool CfgDefaultWardrobeIsCharacterSlot
-    {
-        get => VanityDresserMod.DefaultWardrobeIsCharacterSlot.Value;
-        set => VanityDresserMod.DefaultWardrobeIsCharacterSlot.Value = value;
-    }
-
-    private static string CfgDefaultWardrobe
-    {
-        get => VanityDresserMod.DefaultWardrobe.Value;
-        set => VanityDresserMod.DefaultWardrobe.Value = value; //Sanitize?
-    }
-    
     //ModCommand object references to update help messages at runtime
     private ModCommand? _saveCommand;
     private ModCommand? _loadCommand;
     private ModCommand? _deleteCommand;
-    private ModCommand? _wardrobeFirstCommand;
+
+    internal void UpdateHelpText()
+    {
+        //Normally shouldn't dig into private properties, but there's no other way to do this
+        _saveCommand?.DetailedHelpMessage = PhraseCommandUsage(CmdSave);
+        _loadCommand?.DetailedHelpMessage = PhraseCommandUsage(CmdLoad);
+        _deleteCommand?.DetailedHelpMessage = PhraseCommandUsage(CmdDelete);
+    }
     
     [MethodImpl(MethodImplOptions.NoInlining | MethodImplOptions.NoOptimization)]
     internal void RegisterCommands()
@@ -161,31 +119,11 @@ internal class Commands
             "Reloads outfit data from file.",
             $"{TermUsage}{ClrSys}{CmdRoot} {CmdReload}{ClrEnd}",
             ReloadCommand));
-        _wardrobeFirstCommand = commandRoot.RegisterCommand(CmdWardrobeFirst,
-            PhraseWardrobeFirstHelp,
-            $"{TermUsage}{ClrSys}{CmdRoot} {CmdWardrobeFirst}{ClrEnd}",
-            WardrobeFirstCommand);
-        commandRoot.RegisterAlias(_cmdWardrobeFirstAlias, _wardrobeFirstCommand);
-        commandRoot.RegisterAlias(_cmdDefaultWardrobeAlias,
-            commandRoot.RegisterCommand(CmdDefaultWardrobe,
-            $"Set what wardrobe is used when none is given.",
-            $"{TermUsage}{ClrSys}{CmdRoot} {CmdDefaultWardrobe}{ClrEnd} {ClrUsr}{TermWardrobe}{ClrEnd}",
-            DefaultWardrobeCommand));
-        commandRoot.RegisterAlias(_cmdDefaultWardrobeIsCharacterSlotAlias,
-            commandRoot.RegisterCommand(CmdDefaultWardrobeIsCharacterSlot,
-            $"Overrides {VanityDresserMod.DefaultWardrobe.Definition.Key} to be character's slot.",
-            $"{TermUsage}{ClrSys}{CmdRoot} {CmdDefaultWardrobeIsCharacterSlot}{ClrEnd}",
-            DefaultWardrobeIsCharacterSlotCommand));
-        commandRoot.RegisterAlias(_cmdCurrentWardrobeAlias,
-            commandRoot.RegisterCommand(CmdCurrentWardrobe,
-            $"Displays {VanityDresserMod.DefaultWardrobe.Definition.Key} and {VanityDresserMod.DefaultWardrobeIsCharacterSlot.Definition.Key}'s state.",
-            $"{TermUsage}{ClrSys}{CmdRoot} {CmdCurrentWardrobe}{ClrEnd}",
-            CurrentWardrobeCommand));
     }
 
     private bool SaveCommand(Caller caller, string[] args)
     {
-        string outfit = null!;
+        string outfit;
         string? wardrobe = null;
         
         //This code block appears multiple times,
@@ -196,7 +134,7 @@ internal class Commands
                 outfit = args[0];
                 break;
             case 2:
-                if (VanityDresserMod.WardrobeFirst.Value)
+                if (VanityDresser.WardrobeFirst.Value)
                 {
                     wardrobe = args[0];
                     outfit = args[1];
@@ -222,7 +160,7 @@ internal class Commands
 
     private bool LoadCommand(Caller caller, string[] args)
     {
-        string outfit = null!;
+        string outfit;
         string? wardrobe = null;
         
         switch (args.Length)
@@ -231,7 +169,7 @@ internal class Commands
                 outfit = args[0];
                 break;
             case 2:
-                if (VanityDresserMod.WardrobeFirst.Value)
+                if (VanityDresser.WardrobeFirst.Value)
                 {
                     wardrobe = args[0];
                     outfit = args[1];
@@ -250,7 +188,7 @@ internal class Commands
         Utils.NotifyCaller(caller, 
             _data.Load(outfit, wardrobe) ? 
                 $"Loaded outfit {ClrUsr}{Helpers.OrderOutfitWardrobe(outfit, wardrobe)}{ClrEnd}." : 
-                $"{ClrErr}Outfit {ClrEnd}{ClrUsr}{Helpers.OrderOutfitWardrobe(outfit, wardrobe)}{ClrEnd}{ClrErr} does not exist.{ClrEnd}");
+                $"{ClrErr}Outfit {ClrEnd}{ClrUsr}{Helpers.OrderOutfitWardrobe(outfit, wardrobe)}{ClrEnd}{ClrErr} not found in wardrobe.{ClrEnd}");
 
         return true;
     }
@@ -259,7 +197,7 @@ internal class Commands
     private bool ListCommand(Caller caller, string[] args)
     {
         var message = new StringBuilder();
-        List<string> names = null!;
+        List<string> names;
         switch (args.Length)
         {
             case 0:
@@ -279,7 +217,7 @@ internal class Commands
         {
             message.AppendLine($"{ClrUsr}{entry}{ClrEnd}");
         }
-        VanityDresserMod.Log.LogInfo($"{message}");
+        VanityDresser.Log.LogDebug($"{message}");
         Utils.NotifyCaller(caller, $"{message}");
 
         return true;
@@ -299,7 +237,7 @@ internal class Commands
         {
             message.AppendLine($"{ClrUsr}{entry}{ClrEnd}");
         }
-        VanityDresserMod.Log.LogInfo($"{message}");
+        VanityDresser.Log.LogDebug($"{message}");
         Utils.NotifyCaller(caller, $"{message}");
         
         return true;
@@ -307,7 +245,7 @@ internal class Commands
 
     private bool DeleteCommand(Caller caller, string[] args)
     {
-        string outfit = null!;
+        string outfit;
         string? wardrobe = null;
         
         switch (args.Length)
@@ -316,7 +254,7 @@ internal class Commands
                 outfit = args[0];
                 break;
             case 2:
-                if (VanityDresserMod.WardrobeFirst.Value)
+                if (VanityDresser.WardrobeFirst.Value)
                 {
                     wardrobe = args[0];
                     outfit = args[1];
@@ -335,7 +273,7 @@ internal class Commands
         Utils.NotifyCaller(caller, 
             _data.Delete(outfit, wardrobe) ? 
                 $"Removed outfit {ClrUsr}{Helpers.OrderOutfitWardrobe(outfit, wardrobe)}{ClrEnd}." : 
-                $"{ClrErr}Outfit {ClrEnd}{ClrUsr}{Helpers.OrderOutfitWardrobe(outfit, wardrobe)}{ClrEnd}{ClrErr} does not exist.{ClrEnd}");
+                $"{ClrErr}Outfit {ClrEnd}{ClrUsr}{Helpers.OrderOutfitWardrobe(outfit, wardrobe)}{ClrEnd}{ClrErr} not found in wardrobe.{ClrEnd}");
 
         return true;
     }
@@ -352,72 +290,6 @@ internal class Commands
             _data.LoadFile() ?
                 "Outfit data reloaded from file." :
                 $"{ClrErr}Reload failed!{ClrEnd}");
-
-        return true;
-    }
-
-    private bool WardrobeFirstCommand(Caller caller, string[] args)
-    {
-        if (args.Length > 0)
-        {
-            Utils.NotifyCaller(caller, InvalidArgLength("0", args.Length));
-            return false;
-        }
-        
-        CfgWardrobeFirst = !CfgWardrobeFirst;
-        
-        //Update help messages
-        _saveCommand?.DetailedHelpMessage = PhraseCommandUsage(CmdSave);
-        _loadCommand?.DetailedHelpMessage = PhraseCommandUsage(CmdLoad);
-        _deleteCommand?.DetailedHelpMessage = PhraseCommandUsage(CmdDelete);
-        _wardrobeFirstCommand?.HelpMessage = PhraseWardrobeFirstHelp;
-        
-        Utils.NotifyCaller(caller, 
-            $"{ClrSys}{VanityDresserMod.WardrobeFirst.Definition.Key}{ClrEnd} set to {ClrUsr}{CfgWardrobeFirst}{ClrEnd}.");
-        
-        return true;
-    }
-
-    private static bool DefaultWardrobeIsCharacterSlotCommand(Caller caller, string[] args)
-    {
-        if (args.Length > 0)
-        {
-            Utils.NotifyCaller(caller, InvalidArgLength("0", args.Length));
-            return false;
-        }
-        
-        CfgDefaultWardrobeIsCharacterSlot = !CfgDefaultWardrobeIsCharacterSlot;
-        Utils.NotifyCaller(caller, 
-            $"{ClrSys}{VanityDresserMod.DefaultWardrobeIsCharacterSlot.Definition.Key}{ClrEnd} set to {ClrUsr}{CfgDefaultWardrobeIsCharacterSlot}{ClrEnd}.");
-        
-        return true;
-    }
-
-    private static bool DefaultWardrobeCommand(Caller caller, string[] args)
-    {
-        if (args.Length != 1)
-        {
-            Utils.NotifyCaller(caller, InvalidArgLength("1", args.Length));
-            return false;
-        }
-        
-        CfgDefaultWardrobe = args[0];
-        Utils.NotifyCaller(caller, 
-            $"{ClrSys}{VanityDresserMod.DefaultWardrobe.Definition.Key}{ClrEnd} set to {ClrUsr}{CfgDefaultWardrobe}{ClrEnd}.");
-
-        return true;
-    }
-
-    private static bool CurrentWardrobeCommand(Caller caller, string[] args)
-    {
-        if (args.Length > 0)
-        {
-            Utils.NotifyCaller(caller, InvalidArgLength("0", args.Length));
-            return false;
-        }
-        
-        Utils.NotifyCaller(caller,
-            $"{ClrUsr}{Helpers.GetDefaultWardrobe}{ClrEnd} : {ClrUsr}{CfgDefaultWardrobeIsCharacterSlot}{ClrEnd}");
 
         return true;
     }

@@ -1,12 +1,53 @@
 using BepInEx;
 using Newtonsoft.Json;
 
-namespace VanityDresserMod;
+namespace VanityDresser;
 
 internal class Storage
 {
     //<wardrobe, <name, outfit>>
     private Dictionary<string, Dictionary<string, VanityOutfit>> _outfitDict = new(StringComparer.OrdinalIgnoreCase);
+
+    //Perform a shallow copy of the nested dictionary
+    //Aims to preserve StringComparer.OrdinalIgnoreCase
+    private bool SetOutfitDict(Dictionary<string, Dictionary<string, VanityOutfit>>? newDict)
+    {
+        if (newDict == null)
+        {
+            return false;
+        }
+
+        //So we can restore values in event of failure
+        var stash = _outfitDict;
+        var success = true;
+
+        _outfitDict.Clear();
+        foreach (var wardrobe in newDict)
+        {
+            //This instantiation may need to get split out
+            if (!_outfitDict.TryAdd(wardrobe.Key,
+                    new Dictionary<string, VanityOutfit>(StringComparer.OrdinalIgnoreCase)))
+            {
+                success = false;
+                break;
+            }
+            foreach (var outfit in wardrobe.Value)
+            {
+                if (_outfitDict[wardrobe.Key].TryAdd(outfit.Key, outfit.Value))
+                {
+                    continue;
+                }
+                success = false;
+                break;
+            }
+        }
+
+        if (!success)
+        {
+            _outfitDict = stash;
+        }
+        return success;
+    }
     
     private static string OutfitDataDirectory => 
         Path.Combine(Path.GetDirectoryName(Paths.ExecutablePath)!, 
@@ -21,14 +62,14 @@ internal class Storage
     {
         if (!Directory.Exists(OutfitDataDirectory))
         {
-            VanityDresserMod.Log.LogDebug("Save directory not found, generating: " + OutfitDataDirectory);
+            VanityDresser.Log.LogDebug("Save directory not found, generating: " + OutfitDataDirectory);
             try
             {
                 Directory.CreateDirectory(OutfitDataDirectory);
             }
             catch (Exception e)
             {
-                VanityDresserMod.Log.LogError("Unable to create save directory. Exception: " + e.Message);
+                VanityDresser.Log.LogError("Unable to create save directory. Exception: " + e.Message);
                 return;
             }
         }
@@ -39,12 +80,12 @@ internal class Storage
         }
         catch (Exception e)
         {
-            VanityDresserMod.Log.LogError("Unable to save cache as JSON. Exception: " + e.Message);
+            VanityDresser.Log.LogError("Unable to save cache as JSON. Exception: " + e.Message);
             return;
         }
         
-        VanityDresserMod.Log.LogInfo("Saved cache to JSON file.");
-        VanityDresserMod.Log.LogDebug("JSON file: " + OutfitDataFile);
+        VanityDresser.Log.LogInfo("Saved cache to JSON file.");
+        VanityDresser.Log.LogDebug("JSON file: " + OutfitDataFile);
     }
 
     //While it'd make sense to call this from inside a constructor, the logger isn't initialized by then.
@@ -54,31 +95,33 @@ internal class Storage
     {
         if (!File.Exists(OutfitDataFile))
         {
-            VanityDresserMod.Log.LogInfo("File not found; using cached data.");
-            VanityDresserMod.Log.LogDebug("File not found: " + OutfitDataFile);
+            VanityDresser.Log.LogInfo("File not found; using cached data.");
+            VanityDresser.Log.LogDebug("File not found: " + OutfitDataFile);
             return false;
         }
 
         var success = true;
-        var stash = _outfitDict;
+        Dictionary<string, Dictionary<string, VanityOutfit>>? cache = null;
         try
         {
-            JsonConvert.PopulateObject(File.ReadAllText(OutfitDataFile), _outfitDict);
+            cache = 
+                JsonConvert.DeserializeObject<Dictionary<string, Dictionary<string, VanityOutfit>>>(
+                    File.ReadAllText(OutfitDataFile)
+                    );
         }
         catch (Exception e)
         {
             success = false;
-            VanityDresserMod.Log.LogError("Unable to load cache from JSON file. Exception: " + e.Message);
+            VanityDresser.Log.LogError("Unable to load cache from JSON file. Exception: " + e.Message);
         }
 
-        if (success)
+        if (success && SetOutfitDict(cache))
         {
-            VanityDresserMod.Log.LogInfo("Loaded cache from JSON file.");
+            VanityDresser.Log.LogInfo("Loaded cache from JSON file.");
         }
         else
         {
-            _outfitDict = stash;
-            VanityDresserMod.Log.LogError("Falling back to cached data.");
+            VanityDresser.Log.LogError("Falling back to cached data.");
         }
 
         return success;
@@ -98,10 +141,10 @@ internal class Storage
         if (!_outfitDict[wardrobe].TryAdd(outfit,
                 new VanityOutfit(Player._mainPlayer._pEquipment._vanitySyncStruct)))
         {
-            VanityDresserMod.Log.LogInfo($"{wardrobe} :: {outfit} already exists in cache, aborting save.");
+            VanityDresser.Log.LogInfo($"{wardrobe} :: {outfit} already exists in cache, aborting save.");
             return false;
         }
-        VanityDresserMod.Log.LogInfo($"{wardrobe} :: {outfit} saved to cache.");
+        VanityDresser.Log.LogInfo($"{wardrobe} :: {outfit} saved to cache.");
 
         SaveFile();
 
@@ -115,12 +158,12 @@ internal class Storage
         if (!_outfitDict.ContainsKey(wardrobe) ||
             !_outfitDict[wardrobe].TryGetValue(outfit, out var vanity))
         {
-            VanityDresserMod.Log.LogInfo($"{wardrobe} :: {outfit} not found in cache, aborting load.");
+            VanityDresser.Log.LogInfo($"{wardrobe} :: {outfit} not found in cache, aborting load.");
             return false;
         }
 
         Helpers.UpdateVanity(vanity);
-        VanityDresserMod.Log.LogInfo($"Loaded {wardrobe} :: {outfit} from cache.");
+        VanityDresser.Log.LogInfo($"Loaded {wardrobe} :: {outfit} from cache.");
 
         return true;
     }
@@ -154,13 +197,13 @@ internal class Storage
 
         if (!_outfitDict.ContainsKey(wardrobe) || !_outfitDict[wardrobe].Remove(outfit))
         {
-            VanityDresserMod.Log.LogInfo($"{wardrobe} :: {outfit} not found in cache, aborting delete.");
+            VanityDresser.Log.LogInfo($"{wardrobe} :: {outfit} not found in cache, aborting delete.");
             return false;
         }
-        VanityDresserMod.Log.LogInfo($"{wardrobe} :: {outfit} deleted from cache.");
+        VanityDresser.Log.LogInfo($"{wardrobe} :: {outfit} deleted from cache.");
         if (_outfitDict[wardrobe].Count == 0 && !_outfitDict.Remove(wardrobe))
         {
-            VanityDresserMod.Log.LogWarning($"Wardrobe {wardrobe} is empty but unable to be removed.");
+            VanityDresser.Log.LogWarning($"Wardrobe {wardrobe} is empty but unable to be removed.");
         }
 
         SaveFile();

@@ -1,6 +1,6 @@
 using Newtonsoft.Json;
 
-namespace VanityDresserMod;
+namespace VanityDresser;
 
 [JsonObject]
 internal class VanityOutfit
