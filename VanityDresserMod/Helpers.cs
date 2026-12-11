@@ -27,21 +27,73 @@ internal static class Helpers
     private static string _failureDebug(string slot, string value) =>
         $"{slot} item \"{value}\" either not found or already equipped.";
 
+    //Color coding
+    internal const string ClrEnd = "</color>";
+    internal const string ClrUsr = "<color=#0ff>"; //Cyan
+    internal const string ClrSys = "<color=#ff0>"; //Yellow
+    internal const string ClrErr = "<color=#f00>"; //Red
+    internal const string ClrWrp = "<color=#088>"; //Teal
+    
+    internal static string WrapWardrobe(string? wardrobe, string? color1, string? color2 = ClrWrp) => 
+        wardrobe == null 
+            ? string.Empty 
+            : $"{color2 ?? string.Empty}[{(color2 == null ? string.Empty : ClrEnd)}" +
+              $"{color1 ?? string.Empty}{wardrobe}{(color1 == null ? string.Empty : ClrEnd)}" +
+              $"{color2 ?? string.Empty}]{(color2 == null ? string.Empty : ClrEnd)}";
+
+
+    internal enum DefaultWardrobeOverride
+    {
+        None,
+        Slot,
+        Name
+    }
+    
     internal static string GetCurrentCharacterSlot => 
         (ProfileDataManager._current.SelectedFileIndex+1).ToString();
-    
-    internal static string GetDefaultWardrobe => 
-        VanityDresser.DefaultWardrobeIsCharacterSlot.Value ? 
-        GetCurrentCharacterSlot :
-        VanityDresser.DefaultWardrobe.Value;
 
-    internal static string OrderOutfitWardrobe(string outfit, string? wardrobe) => 
+    internal static string GetCurrentCharacterName =>
+        Player._mainPlayer._nickname;
+
+    internal static string GetDefaultWardrobe => VanityDresser.DefaultWardrobeOverride.Value switch
+    {
+        DefaultWardrobeOverride.Name => GetCurrentCharacterName,
+        DefaultWardrobeOverride.Slot => GetCurrentCharacterSlot,
+        _ => VanityDresser.DefaultWardrobe.Value
+    };
+
+    internal static string OrderOutfitWardrobe(string outfit, string? wardrobe, string? color1, string? color2 = ClrWrp) => 
         wardrobe == null ? 
-        $"{outfit}" : 
+        $"{color1 ?? string.Empty}{outfit}{(color1 == null ? string.Empty : ClrEnd)}" : 
         (VanityDresser.WardrobeFirst.Value
-        ? $"{wardrobe} {outfit}"
-        : $"{outfit} {wardrobe}");
+        ? $"{WrapWardrobe(wardrobe, color1, color2)} " +
+          $"{color1 ?? string.Empty}{outfit}{(color1 == null ? string.Empty : ClrEnd)}"
+        : $"{color1 ?? string.Empty}{outfit}{(color1 == null ? string.Empty : ClrEnd)} " +
+          $"{WrapWardrobe(wardrobe, color1, color2)}");
 
+    //match is ref instead of out because we want to leave the value as-is on failure
+    internal static bool NearestMatch(string name, List<string> names, ref string match, 
+        StringComparison comparison = StringComparison.OrdinalIgnoreCase)
+    {
+        if (name.Length < 3)
+        {
+            return false;
+        }
+        
+        var cache = match;
+        
+        match = (from n in names.Where(n => n.Contains(name, comparison))
+                orderby n.Length
+                select n)
+            .FirstOrDefault();
+        if (match is not null)
+        {
+            return true;
+        }
+
+        match = cache;
+        return false;
+    }
     
     
     internal static void UpdateVanity(VanityOutfit vanityData)

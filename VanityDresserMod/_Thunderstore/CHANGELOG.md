@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.4.0
+
+### Quality of Life
+- Chat messages now use the stored names instead of what you typed into the command.
+- Wardrobe names are now wrapped in brackets (`[wardrobe]`), with a slightly different color from other text to stand out.
+- Color codes used in rich text have been shortened.
+- Saving data to file has been made async.
+### EasySettings
+- Changed formatting of EasySettings section header to resemble those of other mods.
+- Replaced `Override Default with Current Character Slot` toggle with `Override Default with Character...` dropdown, featuring options for `Slot` and `Name`.
+### Commands
+- Added `/vd update` and `/vd listWardrobe` commands. See ReadMe for details.
+- `/vd list` and `/vd load` now support nearest match. Kicks in for queries of 3 characters or longer.
+- Added additional aliases for `/vd save`, `/vd load`, and `/vd reload`.
+### Config
+- Replaced `DefaultWardrobeIsCharacterSlot` with `DefaultWardrobeOverride`. Default behavior is still to override default with slot number.
+
 ## 0.3.0
 
 ### EasySettings

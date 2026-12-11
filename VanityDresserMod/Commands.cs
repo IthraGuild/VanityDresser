@@ -6,6 +6,10 @@ namespace VanityDresser;
 
 internal class Commands
 {
+    //Cache and file management
+    //Made internal so main can make the initial call to LoadFile(), due to logger initialization timing
+    internal readonly Storage Data = new();
+    
     //Command strings and their aliases
     private const string CmdRoot = "vd";
     private const string CmdRootAlias = "VanityDresser";
@@ -13,12 +17,20 @@ internal class Commands
     private readonly string[] _cmdSaveAlias = 
         ["sav", 
         "register", 
-        "tag"];
+        "tag",
+        "add"];
+    private const string CmdUpdate = "update";
+    private readonly string[] _cmdUpdateAlias =
+        ["upd",
+        "overwrite", 
+        "rewrite", 
+        "redo"];
     private const string CmdLoad = "load";
     private readonly string[] _cmdLoadAlias = 
         ["lod", 
         "equip", 
-        "wear"];
+        "wear",
+        "use"];
     private const string CmdDelete = "delete";
     private readonly string[] _cmdDeleteAlias = 
         ["del", 
@@ -34,11 +46,20 @@ internal class Commands
         ["lsa", 
         "browseAll", 
         "catalogueAll"];
+    private const string CmdListWardrobe = "listWardrobe";
+    private readonly string[] _cmdListWardrobeAlias =
+        ["lsw",
+        "listWardrobes",
+        "browseWardrobe",
+        "browseWardrobes",
+        "catalogueWardrobe",
+        "catalogueWardrobes"];
     private const string CmdReload = "reload";
     private readonly string[] _cmdReloadAlias = 
         ["rld", 
         "initialize", 
-        "init"];
+        "init",
+        "refresh"];
 
     //Common terms & phrases
     private const string TermUsage = "Usage: /";
@@ -48,25 +69,14 @@ internal class Commands
         $"{TermOptionalWardrobe} {TermOutfit}" : 
         $"{TermOutfit} {TermOptionalWardrobe}";
 
-    private static string PhraseCommandUsage(string command) => $"{TermUsage}{ClrSys}{CmdRoot} {command}{ClrEnd} {ClrUsr}{PhraseOptionalWardrobeOutfit}{ClrEnd}";
-    
-    //Color coding
-    private const string ClrEnd = "</color>";
-    private const string ClrCyan = "<color=#00ffffff>";
-    private const string ClrYellow = "<color=#ffff00ff>";
-    private const string ClrRed = "<color=#ff0000ff>";
-    private const string ClrUsr = ClrCyan;
-    private const string ClrSys = ClrYellow;
-    private const string ClrErr = ClrRed;
+    private static string PhraseCommandUsage(string command) => $"{TermUsage}{Helpers.ClrSys}{CmdRoot} {command}{Helpers.ClrEnd} {Helpers.ClrUsr}{PhraseOptionalWardrobeOutfit}{Helpers.ClrEnd}";
     
     //Error reporting
-    private static string InvalidArgLength(string expected, int received) => $"{ClrErr}Expected {ClrEnd}{ClrSys}{expected}{ClrEnd}{ClrErr} argument(s), but received {ClrEnd}{ClrUsr}{received}{ClrEnd}{ClrErr}.{ClrEnd}";
-    
-    //Cache and file management
-    private readonly Storage _data = new();
+    private static string InvalidArgLength(string expected, int received) => $"{Helpers.ClrErr}Expected {Helpers.ClrEnd}{Helpers.ClrSys}{expected}{Helpers.ClrEnd}{Helpers.ClrErr} argument(s), but received {Helpers.ClrEnd}{Helpers.ClrUsr}{received}{Helpers.ClrEnd}{Helpers.ClrErr}.{Helpers.ClrEnd}";
     
     //ModCommand object references to update help messages at runtime
     private ModCommand? _saveCommand;
+    private ModCommand? _updateCommand;
     private ModCommand? _loadCommand;
     private ModCommand? _deleteCommand;
 
@@ -74,6 +84,7 @@ internal class Commands
     {
         //Normally shouldn't dig into private properties, but there's no other way to do this
         _saveCommand?.DetailedHelpMessage = PhraseCommandUsage(CmdSave);
+        _updateCommand?.DetailedHelpMessage = PhraseCommandUsage(CmdUpdate);
         _loadCommand?.DetailedHelpMessage = PhraseCommandUsage(CmdLoad);
         _deleteCommand?.DetailedHelpMessage = PhraseCommandUsage(CmdDelete);
     }
@@ -81,9 +92,6 @@ internal class Commands
     [MethodImpl(MethodImplOptions.NoInlining | MethodImplOptions.NoOptimization)]
     internal void RegisterCommands()
     {
-        //Performing this outside the constructor so the logger is guaranteed initialized
-        _data.LoadFile();
-
         var commandRoot = new CommandProvider(CmdRoot, $"{ModInfo.NAME} commands.");
     
         CommandProvider.Root.RegisterProvider(commandRoot);
@@ -94,6 +102,11 @@ internal class Commands
             PhraseCommandUsage(CmdSave), 
             SaveCommand);
         commandRoot.RegisterAlias(_cmdSaveAlias, _saveCommand);
+        _updateCommand = commandRoot.RegisterCommand(CmdUpdate, 
+            "Updates an outfit with your current vanity items.", 
+            PhraseCommandUsage(CmdUpdate), 
+            UpdateCommand);
+        commandRoot.RegisterAlias(_cmdUpdateAlias, _updateCommand);
         _loadCommand = commandRoot.RegisterCommand(CmdLoad,
             "Loads an outfit.",
             PhraseCommandUsage(CmdLoad),
@@ -107,17 +120,22 @@ internal class Commands
         commandRoot.RegisterAlias(_cmdListAlias,
             commandRoot.RegisterCommand(CmdList, 
             "Lists all outfits within a wardrobe.",
-            $"{TermUsage}{ClrSys}{CmdRoot} {CmdList}{ClrEnd} {ClrUsr}{TermOptionalWardrobe}{ClrEnd}",
+            $"{TermUsage}{Helpers.ClrSys}{CmdRoot} {CmdList}{Helpers.ClrEnd} {Helpers.ClrUsr}{TermOptionalWardrobe}{Helpers.ClrEnd}",
             ListCommand));
         commandRoot.RegisterAlias(_cmdListAllAlias,
             commandRoot.RegisterCommand(CmdListAll, 
             "Lists all outfits by wardrobe.",
-            $"{TermUsage}{ClrSys}{CmdRoot} {CmdListAll}{ClrEnd}",
+            $"{TermUsage}{Helpers.ClrSys}{CmdRoot} {CmdListAll}{Helpers.ClrEnd}",
             ListAllCommand));
+        commandRoot.RegisterAlias(_cmdListWardrobeAlias,
+            commandRoot.RegisterCommand(CmdListWardrobe,
+            "Lists all wardrobes.",
+            $"{TermUsage}{Helpers.ClrSys}{CmdRoot} {CmdListWardrobe}{Helpers.ClrEnd}",
+            ListWardrobeCommand));
         commandRoot.RegisterAlias(_cmdReloadAlias,
             commandRoot.RegisterCommand(CmdReload,
             "Reloads outfit data from file.",
-            $"{TermUsage}{ClrSys}{CmdRoot} {CmdReload}{ClrEnd}",
+            $"{TermUsage}{Helpers.ClrSys}{CmdRoot} {CmdReload}{Helpers.ClrEnd}",
             ReloadCommand));
     }
 
@@ -151,9 +169,44 @@ internal class Commands
         }
 
         Utils.NotifyCaller(caller,
-            _data.Save(outfit, wardrobe)
-                ? $"Saved outfit {ClrUsr}{Helpers.OrderOutfitWardrobe(outfit, wardrobe)}{ClrEnd}."
-                : $"{ClrErr}Outfit {ClrEnd}{ClrUsr}{Helpers.OrderOutfitWardrobe(outfit, wardrobe)}{ClrEnd}{ClrErr} already exists.{ClrEnd}");
+            Data.Save(ref outfit, ref wardrobe)
+                ? $"Saved outfit {Helpers.OrderOutfitWardrobe(outfit, wardrobe, Helpers.ClrUsr)}."
+                : $"{Helpers.ClrErr}Outfit {Helpers.ClrEnd}{Helpers.OrderOutfitWardrobe(outfit, wardrobe, Helpers.ClrUsr)}{Helpers.ClrErr} already exists.{Helpers.ClrEnd}");
+
+        return true;
+    }
+
+    private bool UpdateCommand(Caller caller, string[] args)
+    {
+        string outfit;
+        string? wardrobe = null;
+        
+        switch (args.Length)
+        {
+            case 1:
+                outfit = args[0];
+                break;
+            case 2:
+                if (VanityDresser.WardrobeFirst.Value)
+                {
+                    wardrobe = args[0];
+                    outfit = args[1];
+                }
+                else
+                {
+                    outfit = args[0];
+                    wardrobe = args[1];
+                }
+                break;
+            default:
+                Utils.NotifyCaller(caller, InvalidArgLength("1-2", args.Length));
+                return false;
+        }
+
+        Utils.NotifyCaller(caller,
+            Data.Update(ref outfit, ref wardrobe)
+                ? $"Updated outfit {Helpers.OrderOutfitWardrobe(outfit, wardrobe, Helpers.ClrUsr)}."
+                : $"{Helpers.ClrErr}Outfit {Helpers.ClrEnd}{Helpers.OrderOutfitWardrobe(outfit, wardrobe, Helpers.ClrUsr)}{Helpers.ClrErr} not found in wardrobe.{Helpers.ClrEnd}");
 
         return true;
     }
@@ -186,9 +239,9 @@ internal class Commands
         }
         
         Utils.NotifyCaller(caller, 
-            _data.Load(outfit, wardrobe) ? 
-                $"Loaded outfit {ClrUsr}{Helpers.OrderOutfitWardrobe(outfit, wardrobe)}{ClrEnd}." : 
-                $"{ClrErr}Outfit {ClrEnd}{ClrUsr}{Helpers.OrderOutfitWardrobe(outfit, wardrobe)}{ClrEnd}{ClrErr} not found in wardrobe.{ClrEnd}");
+            Data.Load(ref outfit, ref wardrobe) ? 
+                $"Loaded outfit {Helpers.OrderOutfitWardrobe(outfit, wardrobe, Helpers.ClrUsr)}." : 
+                $"{Helpers.ClrErr}Outfit {Helpers.ClrEnd}{Helpers.OrderOutfitWardrobe(outfit, wardrobe, Helpers.ClrUsr)}{Helpers.ClrErr} not found in wardrobe.{Helpers.ClrEnd}");
 
         return true;
     }
@@ -196,26 +249,25 @@ internal class Commands
 
     private bool ListCommand(Caller caller, string[] args)
     {
-        var message = new StringBuilder();
-        List<string> names;
+        string? wardrobe = null;
         switch (args.Length)
         {
             case 0:
-                message.AppendLine($"{ClrUsr}{Helpers.GetDefaultWardrobe}{ClrEnd}'s outfits:");
-                names = _data.GetOutfitNames();
                 break;
             case 1:
-                message.AppendLine($"{ClrUsr}{args[0]}{ClrEnd}'s outfits:");
-                names = _data.GetOutfitNames(args[0]);
+                wardrobe = args[0];
                 break;
             default:
                 Utils.NotifyCaller(caller, InvalidArgLength("0-1", args.Length));
                 return false;
         }
 
+        var names = Data.GetOutfitNames(ref wardrobe);
+        var message = new StringBuilder();
+        message.AppendLine($"{Helpers.WrapWardrobe(wardrobe, Helpers.ClrUsr)}'s outfits:");
         foreach (var entry in names)
         {
-            message.AppendLine($"{ClrUsr}{entry}{ClrEnd}");
+            message.AppendLine($"{Helpers.ClrUsr}{entry}{Helpers.ClrEnd}");
         }
         VanityDresser.Log.LogDebug($"{message}");
         Utils.NotifyCaller(caller, $"{message}");
@@ -233,9 +285,29 @@ internal class Commands
         
         var message = new StringBuilder();
         message.AppendLine("All outfits:");
-        foreach (var entry in _data.GetAllOutfitNames())
+        foreach (var entry in Data.GetAllOutfitNames(Helpers.ClrUsr, Helpers.ClrWrp))
         {
-            message.AppendLine($"{ClrUsr}{entry}{ClrEnd}");
+            message.AppendLine($"{entry}");
+        }
+        VanityDresser.Log.LogDebug($"{message}");
+        Utils.NotifyCaller(caller, $"{message}");
+        
+        return true;
+    }
+
+    private bool ListWardrobeCommand(Caller caller, string[] args)
+    {
+        if (args.Length != 0)
+        {
+            Utils.NotifyCaller(caller, InvalidArgLength("0", args.Length));
+            return false;
+        }
+        
+        var message = new StringBuilder();
+        message.AppendLine("All wardrobes:");
+        foreach (var entry in Data.GetAllWardrobeNames())
+        {
+            message.AppendLine($"{Helpers.WrapWardrobe(entry, Helpers.ClrUsr)}");
         }
         VanityDresser.Log.LogDebug($"{message}");
         Utils.NotifyCaller(caller, $"{message}");
@@ -271,9 +343,9 @@ internal class Commands
         }
         
         Utils.NotifyCaller(caller, 
-            _data.Delete(outfit, wardrobe) ? 
-                $"Removed outfit {ClrUsr}{Helpers.OrderOutfitWardrobe(outfit, wardrobe)}{ClrEnd}." : 
-                $"{ClrErr}Outfit {ClrEnd}{ClrUsr}{Helpers.OrderOutfitWardrobe(outfit, wardrobe)}{ClrEnd}{ClrErr} not found in wardrobe.{ClrEnd}");
+            Data.Delete(ref outfit, ref wardrobe) ? 
+                $"Removed outfit {Helpers.OrderOutfitWardrobe(outfit, wardrobe, Helpers.ClrUsr)}." : 
+                $"{Helpers.ClrErr}Outfit {Helpers.ClrEnd}{Helpers.OrderOutfitWardrobe(outfit, wardrobe, Helpers.ClrUsr)}{Helpers.ClrErr} not found in wardrobe.{Helpers.ClrEnd}");
 
         return true;
     }
@@ -287,9 +359,9 @@ internal class Commands
         }
         
         Utils.NotifyCaller(caller,
-            _data.LoadFile() ?
+            Data.LoadFile() ?
                 "Outfit data reloaded from file." :
-                $"{ClrErr}Reload failed!{ClrEnd}");
+                $"{Helpers.ClrErr}Reload failed!{Helpers.ClrEnd}");
 
         return true;
     }

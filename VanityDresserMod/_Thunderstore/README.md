@@ -6,11 +6,11 @@ Prototype build. Core features are present, some polish.
 
 ---
 
-Whitespace is used to delimit arguments, therefore not allowed in names.
+Double quotations, `""`, are not allowed in names, as CommandLib uses them to group contents into a single argument. This does allow for whitespace in names, however.
 
-When "optional:wardrobe" is not provided to a command, DefaultWardrobe from the config file is implicitly provided instead.
+When `"optional:wardrobe"` is not provided to a command, `DefaultWardrobe` from the config file is implicitly provided instead.
 
-By default, DefaultWardrobe is overriden to be your current character's slot number, effectively character specific wardrobes.
+By default, `DefaultWardrobe` is overriden to be your current character's slot number, effectively character specific wardrobes.
 
 Chat messages use yellow for system defined names/values, cyan for user defined name/values, and red for error text.
 
@@ -28,13 +28,19 @@ Aliases: `vanitydresser`
 
 Save your current vanity slots as "outfit" in "wardrobe".
 
-Aliases: `sav`, `register`, `tag`
+Aliases: `sav`, `register`, `tag`, `add`
+
+- `/vd update "outfit" "optiona:wardrobe"`
+
+Save your current vanity slots to an existing outfit, overwriting its current contents.
+
+Aliases: `upd`, `overwrite`, `rewrite`, `redo`
 
 - `/vd load "outfit" "optional:wardrobe"`
 
-Applies saved vanity slots, items not necessary.
+Applies a saved outfit to your vanity slots, items not required. Performs nearest match for both `"outfit"` and `"optional:wardrobe"` when either is 3 characters or longer, respectively.
 
-Aliases: `lod`, `equip`, `wear`
+Aliases: `lod`, `equip`, `wear`, `use`
 
 - `/vd delete "outfit" "optional:wardrobe"`
 
@@ -44,7 +50,7 @@ Aliases: `del`, `remove`, `burn`
 
 - `/vd list "optional:wardrobe"`
 
-Lists all saved outfits within a given wardrobe, newline separated.
+Lists all saved outfits within a given wardrobe, newline separated. Performs nearest match when `"optional:wardrobe"` is 3 characters or longer.
 
 Aliases: `lst`, `browse`, `catalogue`
 
@@ -54,11 +60,17 @@ Lists all saved outfits by wardrobe, newline separated.
 
 Aliases: `lsa`, `browseall`, `catalogueall`
 
+- `/vd listwardrobe`
+
+Lists all wardrobes in save data, newline separated.
+
+Aliases: `lsw`, `listWardrobes`, `browseWardrobe`, `browseWardrobes`, `catalogueWardrobe`, `catalogueWardrobes`
+
 - `/vd reload`
 
-Reloads outfit data from the JSON file used to save it. Only useful if you want to manually edit the save data. Will fall back to already cached data if a parsing error occurs.
+Reloads outfit data from the JSON file used to save outfits. Only useful if you want to manually edit the save data. Will fall back to already cached data if a parsing error occurs.
 
-Aliases: `rld`, `initialize`, `init`
+Aliases: `rld`, `initialize`, `init`, `refresh`
 
 ---
 
@@ -72,9 +84,9 @@ Switches around the chat command syntax from `"outfit" "optional:wardrobe"` to `
 
 When `"optional:wardrobe"` is not provided to a chat command, this string is used instead.
 
-- Override Default with Current Character Slot
+- Override Default with Character...
 
-Overrides Default Wardrobe to be your current character's slot number, effectively creating character specific wardrobes.
+Overrides Default Wardrobe to be certain data from your current character, effectively creating character specific wardrobes. Sports options for Slot and Name.
 
 ---
 
@@ -82,7 +94,7 @@ Save data is stored as JSON in `ATLYSS/ATLYSS_Data/profileCollections/Vanity_Dre
 
 There is no limit to the number of outfits saved. 
 
-JSON is read once on game launch, and each time you invoke `/vd reload`; it is written to with each call of `/vd save`/`/vd delete`.
+JSON is read once on game launch, and each time you invoke `/vd reload`; it is written to with each call of `/vd save`/`/vd update`/`/vd delete`.
 
 ---
 
@@ -91,6 +103,7 @@ JSON is read once on game launch, and each time you invoke `/vd reload`; it is w
 - Kiseff for making ATLYSS.
 - Marioalexsan, Catman, ZeinaKC, Soggy_Pancake for pointing me to the resources needed to get started.
 - ZeinaKC, Catman, Marioalexsan, Soggy_Pancake for bouncing off feature ideas and code implementations.
-- ZeinaKC, WeafyAnna for testing feedback.
+- ZeinaKC, WeafyAnna, RadioReaper for testing & feedback.
 - Soggy_Pancake, Marioalexsan, Nessie for developing the frameworks this mod uses.
-- RadioReaper, NunyaBusiness for morale support.
+- NunyaBusiness for morale support.
+- Catman for plunging me down the hellhole known as async.

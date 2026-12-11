@@ -17,7 +17,7 @@ public class VanityDresser : BaseUnityPlugin
 
     internal static ConfigEntry<bool> WardrobeFirst = null!;
     internal static ConfigEntry<string> DefaultWardrobe = null!;
-    internal static ConfigEntry<bool> DefaultWardrobeIsCharacterSlot = null!;
+    internal static ConfigEntry<Helpers.DefaultWardrobeOverride> DefaultWardrobeOverride = null!;
     
     private readonly Commands _command = new();
     
@@ -33,10 +33,10 @@ public class VanityDresser : BaseUnityPlugin
             "DefaultWardrobe",
             "ATLYSS",
             $"When {Commands.TermOptionalWardrobe} is omitted from a command, this wardrobe is used.");
-        DefaultWardrobeIsCharacterSlot = Config.Bind("Wardrobe",
-            "DefaultWardrobeIsCharacterSlot",
-            true,
-            $"When enabled, uses the current character's slot number as the default wardrobe instead of what's defined in {DefaultWardrobe.Definition.Key}. e.g. Slot01 is \"1\"");
+        DefaultWardrobeOverride = Config.Bind("Wardrobe",
+            "DefaultWardrobeOverride",
+            Helpers.DefaultWardrobeOverride.Slot,
+            $"Overrides {DefaultWardrobe.Definition.Key} to use the specified data from the current character instead. i.e. {Helpers.DefaultWardrobeOverride.Slot} uses the current character's slot number.");
         UnityEngine.Debug.Log($"{ModInfo.NAME} constructed!");
     }
 
@@ -44,7 +44,16 @@ public class VanityDresser : BaseUnityPlugin
     {
         Log.LogInfo($"Initializing {ModInfo.NAME}...");
 
-        //Need to sanitize DefaultWardrobe
+        try
+        {
+            _command.Data.LoadFile();
+        }
+        catch (Exception e)
+        {
+            Log.LogError("File load encountered an unhandled exception! Please report this to the mod author!");
+            Log.LogError($"Exception: {e}");
+        }
+
         if (Chainloader.PluginInfos.ContainsKey("Soggy_Pancake.CommandLib"))
         {
             RegisterCommandLibCommands();
@@ -80,10 +89,10 @@ public class VanityDresser : BaseUnityPlugin
             Settings.OnInitialized.AddListener(() =>
             {
                 var tab = Settings.ModTab;
-                tab.AddHeader(ModInfo.NAME);
+                tab.AddHeader(ModInfo.GUID);
                 tab.AddToggle("Toggle Wardrobe First Syntax", WardrobeFirst);
                 tab.AddTextField("Default Wardrobe", DefaultWardrobe, "Wardrobe...");
-                tab.AddToggle("Override Default with Current Character Slot", DefaultWardrobeIsCharacterSlot);
+                tab.AddDropdown("Override Default with Character...", DefaultWardrobeOverride);
             });
             Settings.OnApplySettings.AddListener(() =>
             {
