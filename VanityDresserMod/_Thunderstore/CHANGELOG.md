@@ -1,4 +1,14 @@
+<!--suppress SpellCheckingInspection -->
 # Changelog
+
+## 0.4.1
+
+### Quality of Life
+- Icon updated with one drawn by WeafyAnna.
+### Commands
+- Added `/vd rename` and `/vd renameWardrobe` commands. See ReadMe for details.
+- Removed `catalogue` alias from `/vd list` and `/vd listwardrobe`. Too long.
+- Fixed a bug in `/vd list` where it would use the wardrobe spelling from what you typed into the command instead of what was stored.
 
 ## 0.4.0
 

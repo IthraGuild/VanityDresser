@@ -2,6 +2,8 @@ namespace VanityDresser;
 
 internal static class Helpers
 {
+    internal const StringComparison DefaultStringComparison = StringComparison.OrdinalIgnoreCase;
+    
     //This struct and the following dictionary are for maintenance
     //If kiseff ever updates the names of slots, I only need to update here to fix everywhere
     private enum Slots
@@ -22,10 +24,10 @@ internal static class Helpers
         {Slots.Shield, "Shield"},
     };
 
-    private static string _successDebug(string slot, string value) =>
-        $"Equipped \"{value}\" to {slot} slot.";
-    private static string _failureDebug(string slot, string value) =>
-        $"{slot} item \"{value}\" either not found or already equipped.";
+    private static string _successDebug(string slot, string? value) =>
+        $"Equipped \"{value ?? string.Empty}\" to {slot} slot.";
+    private static string _failureDebug(string slot, string? value) =>
+        $"{slot} item \"{value ?? string.Empty}\" either not found or already equipped.";
 
     //Color coding
     internal const string ClrEnd = "</color>";
@@ -34,7 +36,7 @@ internal static class Helpers
     internal const string ClrErr = "<color=#f00>"; //Red
     internal const string ClrWrp = "<color=#088>"; //Teal
     
-    internal static string WrapWardrobe(string? wardrobe, string? color1, string? color2 = ClrWrp) => 
+    internal static string WrapWardrobe(string? wardrobe, string? color1 = ClrUsr, string? color2 = ClrWrp) => 
         wardrobe == null 
             ? string.Empty 
             : $"{color2 ?? string.Empty}[{(color2 == null ? string.Empty : ClrEnd)}" +
@@ -62,7 +64,10 @@ internal static class Helpers
         _ => VanityDresser.DefaultWardrobe.Value
     };
 
-    internal static string OrderOutfitWardrobe(string outfit, string? wardrobe, string? color1, string? color2 = ClrWrp) => 
+    internal static string OrderOutfitWardrobe(string outfit, 
+        string? wardrobe, 
+        string? color1 = ClrUsr, 
+        string? color2 = ClrWrp) => 
         wardrobe == null ? 
         $"{color1 ?? string.Empty}{outfit}{(color1 == null ? string.Empty : ClrEnd)}" : 
         (VanityDresser.WardrobeFirst.Value
@@ -73,7 +78,7 @@ internal static class Helpers
 
     //match is ref instead of out because we want to leave the value as-is on failure
     internal static bool NearestMatch(string name, List<string> names, ref string match, 
-        StringComparison comparison = StringComparison.OrdinalIgnoreCase)
+        StringComparison comparison = DefaultStringComparison)
     {
         if (name.Length < 3)
         {

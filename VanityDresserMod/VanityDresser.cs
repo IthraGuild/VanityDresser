@@ -28,7 +28,9 @@ public class VanityDresser : BaseUnityPlugin
         WardrobeFirst = Config.Bind("Wardrobe", 
             "WardrobeFirst", 
             false, 
-            $"When enabled, commands which support an optional wardrobe interpret the argument order as {Commands.TermOptionalWardrobe} {Commands.TermOutfit} instead of {Commands.TermOutfit} {Commands.TermOptionalWardrobe}.");
+            $"When enabled, commands which support an optional wardrobe interpret the argument order as {
+                Commands.TermOptionalWardrobe} {Commands.TermOutfit} instead of {Commands.TermOutfit} {
+                    Commands.TermOptionalWardrobe}.");
         DefaultWardrobe = Config.Bind("Wardrobe",
             "DefaultWardrobe",
             "ATLYSS",
@@ -36,7 +38,9 @@ public class VanityDresser : BaseUnityPlugin
         DefaultWardrobeOverride = Config.Bind("Wardrobe",
             "DefaultWardrobeOverride",
             Helpers.DefaultWardrobeOverride.Slot,
-            $"Overrides {DefaultWardrobe.Definition.Key} to use the specified data from the current character instead. i.e. {Helpers.DefaultWardrobeOverride.Slot} uses the current character's slot number.");
+            $"Overrides {
+                DefaultWardrobe.Definition.Key} to use the specified data from the current character instead. i.e. {
+                    Helpers.DefaultWardrobeOverride.Slot} uses the current character's slot number.");
         UnityEngine.Debug.Log($"{ModInfo.NAME} constructed!");
     }
 

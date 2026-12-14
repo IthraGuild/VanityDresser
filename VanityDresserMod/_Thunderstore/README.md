@@ -2,7 +2,7 @@
 
 Save/load vanity outfits.
 
-Prototype build. Core features are present, some polish.
+Prototype build. Core features are present, fair bit of polish.
 
 ---
 
@@ -48,23 +48,37 @@ Removes the named outfit from save data.
 
 Aliases: `del`, `remove`, `burn`
 
+- `/vd rename "outfitFrom" "optional:wardrobeFrom" "outfitTo" "optional:wardrobeTo"`
+
+Renames `"outfitFrom"` to `"outfitTo"`. 
+For 3 arguments, `"optional:wardrobeTo"` is omitted and the rename is performed inplace.
+For 4 arguments, the outfit is moved to `"optional:wardrobeTo"` in addition to being renamed.
+
+Aliases: `rnm`
+
+- `/vd renameWardrobe "wardrobeFrom" "wardrobeTo"`
+
+Renames `"wardrobeFrom"` to `"wardrobeTo"`. If `"wardrobeTo"` exists, `"wardrobeFrom"` is merged into `"wardrobeTo"` and `"wardrobeTo"`'s name is updated.
+
+Aliases: `rnw`, `renameWdr`, `migrate`, `merge`
+
 - `/vd list "optional:wardrobe"`
 
 Lists all saved outfits within a given wardrobe, newline separated. Performs nearest match when `"optional:wardrobe"` is 3 characters or longer.
 
-Aliases: `lst`, `browse`, `catalogue`
+Aliases: `lst`, `browse`
 
 - `/vd listall`
 
 Lists all saved outfits by wardrobe, newline separated.
 
-Aliases: `lsa`, `browseall`, `catalogueall`
+Aliases: `lsa`, `browseall`
 
 - `/vd listwardrobe`
 
 Lists all wardrobes in save data, newline separated.
 
-Aliases: `lsw`, `listWardrobes`, `browseWardrobe`, `browseWardrobes`, `catalogueWardrobe`, `catalogueWardrobes`
+Aliases: `lsw`, `listWdr`, `listWardrobes`, `browseWdr`, `browseWardrobe`, `browseWardrobes`
 
 - `/vd reload`
 
@@ -94,7 +108,7 @@ Save data is stored as JSON in `ATLYSS/ATLYSS_Data/profileCollections/Vanity_Dre
 
 There is no limit to the number of outfits saved. 
 
-JSON is read once on game launch, and each time you invoke `/vd reload`; it is written to with each call of `/vd save`/`/vd update`/`/vd delete`.
+JSON is read once on game launch, and each time you invoke `/vd reload`; it is written to with each call of `/vd save`/`/vd update`/`/vd rename`/`/vd renameWardrobe`/`/vd delete`.
 
 ---
 
@@ -104,6 +118,7 @@ JSON is read once on game launch, and each time you invoke `/vd reload`; it is w
 - Marioalexsan, Catman, ZeinaKC, Soggy_Pancake for pointing me to the resources needed to get started.
 - ZeinaKC, Catman, Marioalexsan, Soggy_Pancake for bouncing off feature ideas and code implementations.
 - ZeinaKC, WeafyAnna, RadioReaper for testing & feedback.
+- WeafyAnna for drawing the icon.
 - Soggy_Pancake, Marioalexsan, Nessie for developing the frameworks this mod uses.
 - NunyaBusiness for morale support.
 - Catman for plunging me down the hellhole known as async.

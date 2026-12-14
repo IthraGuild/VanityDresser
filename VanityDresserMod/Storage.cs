@@ -5,7 +5,7 @@ namespace VanityDresser;
 
 internal class Storage
 {
-    private static readonly StringComparer Comparer = StringComparer.OrdinalIgnoreCase;
+    private static readonly StringComparer Comparer = StringComparer.FromComparison(Helpers.DefaultStringComparison);
     
     //<wardrobe, <name, outfit>>
     private Dictionary<string, Dictionary<string, VanityOutfit>> _outfitDict = new(Comparer);
@@ -20,6 +20,23 @@ internal class Storage
         Path.Combine(OutfitDataDirectory, 
             "outfitData.json");
 
+    private void RemoveEmptyWardrobe(string wardrobe)
+    {
+        if (_outfitDict[wardrobe].Count != 0)
+        {
+            return;
+        }
+        
+        if (_outfitDict.Remove(wardrobe))
+        {
+            _outfitNameDict.Remove(wardrobe);
+        }
+        else
+        {
+            VanityDresser.Log.LogWarning($"Wardrobe {wardrobe} is empty but unable to be removed.");
+        }
+    }
+    
     //Perform a shallow copy of the nested dictionary
     //Aims to preserve StringComparer.OrdinalIgnoreCase
     private bool SetOutfitDict(Dictionary<string, Dictionary<string, VanityOutfit>>? newDict)
@@ -66,7 +83,7 @@ internal class Storage
         }
         return success;
     }
-    
+
     private void SaveFile()
     {
         if (!Directory.Exists(OutfitDataDirectory))
@@ -83,7 +100,9 @@ internal class Storage
             }
         }
 
-        _ = Task.Run(async () => await File.WriteAllTextAsync(OutfitDataFile, JsonConvert.SerializeObject(_outfitDict, Formatting.Indented)).ContinueWith(SaveFileCompletionHandler));
+        _ = Task.Run(async () => await File.WriteAllTextAsync(OutfitDataFile, 
+            JsonConvert.SerializeObject(_outfitDict, Formatting.Indented))
+            .ContinueWith(SaveFileCompletionHandler));
     }
 
     private static void SaveFileCompletionHandler(Task task)
@@ -164,7 +183,8 @@ internal class Storage
         if (!_outfitDict[wardrobe].TryAdd(outfit, new VanityOutfit(Player._mainPlayer._pEquipment._vanitySyncStruct)))
         {
             outfit = _outfitNameDict[wardrobe].Value[outfit];
-            VanityDresser.Log.LogInfo($"{_outfitNameDict[wardrobe].Key} :: {outfit} already exists in cache, aborting save.");
+            VanityDresser.Log.LogInfo($"{_outfitNameDict[wardrobe].Key} :: {
+                outfit} already exists in cache, aborting save.");
 
             wardrobe = wardrobeIsNull ? null : wardrobe = _outfitNameDict[wardrobe].Key;
             return false;
@@ -263,17 +283,7 @@ internal class Storage
         outfit = _outfitNameDict[wardrobe].Value[outfit];
         _outfitNameDict[wardrobe].Value.Remove(outfit);
         VanityDresser.Log.LogInfo($"{wardrobe} :: {outfit} deleted from cache.");
-        if (_outfitDict[wardrobe].Count == 0)
-        {
-            if (_outfitDict.Remove(wardrobe))
-            {
-                _outfitNameDict.Remove(wardrobe);
-            }
-            else
-            {
-                VanityDresser.Log.LogWarning($"Wardrobe {wardrobe} is empty but unable to be removed.");
-            }
-        }
+        RemoveEmptyWardrobe(wardrobe);
 
         SaveFile();
 
@@ -296,6 +306,7 @@ internal class Storage
             return names;
         }
         
+        wardrobe = _outfitNameDict[wardrobe].Key;
         names = _outfitDict[wardrobe].Keys.ToList();
         names.Sort(Comparer);
         return names;
@@ -332,5 +343,162 @@ internal class Storage
         names.Sort(Comparer);
         
         return names;
+    }
+
+    internal int RenameOutfit(ref string oldOutfit, 
+        ref string? oldWardrobe, 
+        ref string newOutfit, 
+        ref string? newWardrobe)
+    {
+        const int success = 0;
+        const int doesNotExist = 1;
+        const int nameCollision = 2;
+        
+        var oldWardrobeIsNull = oldWardrobe is null;
+        var newWardrobeIsNull = newWardrobe is null;
+        
+        oldWardrobe ??= Helpers.GetDefaultWardrobe;
+
+        //Check oldOutfit exists
+        if (!_outfitDict.ContainsKey(oldWardrobe) || !_outfitDict[oldWardrobe].ContainsKey(oldOutfit))
+        {
+            if (_outfitDict.ContainsKey(oldWardrobe))
+            {
+                oldWardrobe = _outfitNameDict[oldWardrobe].Key;
+            }
+            VanityDresser.Log.LogInfo($"{oldWardrobe} :: {oldOutfit} not found in cache, aborting rename.");
+            if (oldWardrobeIsNull)
+            {
+                oldWardrobe = null;
+            }
+            return doesNotExist;
+        }
+        
+        //Make names case correct
+        oldWardrobe = _outfitNameDict[oldWardrobe].Key;
+        newWardrobe ??= oldWardrobe;
+        oldOutfit = _outfitNameDict[oldWardrobe].Value[oldOutfit];
+        
+        //Ensure newWardrobe exists
+        if (_outfitDict.TryAdd(newWardrobe, new Dictionary<string, VanityOutfit>(Comparer)))
+        {
+            _outfitNameDict.Add(newWardrobe, new KeyValuePair<string, Dictionary<string, string>>(newWardrobe, 
+                new Dictionary<string, string>(Comparer)));
+        }
+        else if (!newWardrobeIsNull) //newWardrobe == oldWardrobe if newWardrobeIsNull == true
+        {
+            newWardrobe = _outfitNameDict[newWardrobe].Key;
+
+            //Check newOutfit does not already exist, exclude case for simply renaming without moving
+            if (!oldWardrobe.Equals(newWardrobe, Helpers.DefaultStringComparison)
+                && _outfitDict[newWardrobe].ContainsKey(newOutfit))
+            {
+                newOutfit = _outfitNameDict[newWardrobe].Value[newOutfit];
+                VanityDresser.Log.LogInfo(
+                    $"{newWardrobe} :: {newOutfit} already exists in cache, aborting rename of {oldWardrobe} :: {
+                        oldOutfit}.");
+                
+                if (oldWardrobeIsNull)
+                {
+                    oldWardrobe = null;
+                }
+                if (newWardrobeIsNull)
+                {
+                    newWardrobe = null;
+                }
+                return nameCollision;
+            }
+        }
+
+        //Remove the current entry, add it back under the new name
+        var outfit = _outfitDict[oldWardrobe][oldOutfit];
+        _outfitDict[oldWardrobe].Remove(oldOutfit);
+        _outfitNameDict[oldWardrobe].Value.Remove(oldOutfit);
+        _outfitDict[newWardrobe].Add(newOutfit, outfit);
+        _outfitNameDict[newWardrobe].Value.Add(newOutfit, newOutfit);
+        RemoveEmptyWardrobe(oldWardrobe);
+        VanityDresser.Log.LogInfo($"{oldWardrobe} :: {oldOutfit} renamed to {newWardrobe} :: {newOutfit}.");
+        
+        SaveFile();
+        
+        if (oldWardrobeIsNull)
+        {
+            oldWardrobe = null;
+        }
+        if (newWardrobeIsNull)
+        {
+            newWardrobe = null;
+        }
+        return success;
+    }
+
+    internal int RenameWardrobe(ref string oldWardrobe, ref string newWardrobe)
+    {
+        const int renameSuccess = 0;
+        const int doesNotExist = 1;
+        const int mergeSuccess = 2;
+        const int mergeFailure = 3;
+
+        if (!_outfitDict.TryGetValue(oldWardrobe, out var oldWardrobeData))
+        {
+            VanityDresser.Log.LogInfo($"{oldWardrobe} not found in cache, aborting wardrobe rename.");
+            return doesNotExist;
+        }
+        var oldWardrobeNameData = _outfitNameDict[oldWardrobe];
+        oldWardrobe = _outfitNameDict[oldWardrobe].Key;
+
+        //Rename oldWardrobe
+        if (!_outfitDict.ContainsKey(newWardrobe) 
+            || oldWardrobe.Equals(newWardrobe, Helpers.DefaultStringComparison))
+        {
+            _outfitDict.Remove(oldWardrobe);
+            _outfitNameDict.Remove(oldWardrobe);
+            _outfitDict.Add(newWardrobe, oldWardrobeData);
+            _outfitNameDict.Add(newWardrobe, 
+                new KeyValuePair<string, Dictionary<string, string>>(newWardrobe, oldWardrobeNameData.Value));
+            VanityDresser.Log.LogInfo($"Renamed wardrobe {oldWardrobe} to {newWardrobe}.");
+            
+            SaveFile();
+            
+            return renameSuccess;
+        }
+
+        //Merge oldWardrobe into newWardrobe
+        var success = true;
+        List<string> toRemove = [];
+        foreach (var outfit in oldWardrobeData)
+        {
+            if (_outfitDict[newWardrobe].TryAdd(outfit.Key, outfit.Value))
+            {
+                _outfitNameDict[newWardrobe].Value.Add(outfit.Key, outfit.Key);
+                toRemove.Add(outfit.Key);
+            }
+            else
+            {
+                VanityDresser.Log.LogInfo($"Cannot migrate {oldWardrobe} :: {outfit.Key} to {
+                    _outfitNameDict[newWardrobe].Key}, already exists.");
+                success = false;
+            }
+        }
+        foreach (var key in toRemove)
+        {
+            _outfitDict[oldWardrobe].Remove(key);
+            _outfitNameDict[oldWardrobe].Value.Remove(key);
+        }
+        RemoveEmptyWardrobe(oldWardrobe);
+        
+        //Rename newWardrobe
+        var newWardrobeData = _outfitDict[newWardrobe];
+        var newWardrobeNameData = _outfitNameDict[newWardrobe];
+        _outfitDict.Remove(newWardrobe);
+        _outfitNameDict.Remove(newWardrobe);
+        _outfitDict.Add(newWardrobe, newWardrobeData);
+        _outfitNameDict.Add(newWardrobe, 
+            new KeyValuePair<string, Dictionary<string, string>>(newWardrobe, newWardrobeNameData.Value));
+        VanityDresser.Log.LogInfo($"{(success ? "Merged" : "Partially merged")} {oldWardrobe} into {newWardrobe}.");
+
+        SaveFile();
+        
+        return success ? mergeSuccess : mergeFailure;
     }
 }
