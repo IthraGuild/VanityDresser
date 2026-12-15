@@ -2,11 +2,13 @@
 
 Save/load vanity outfits.
 
-Prototype build. Core features are present, fair bit of polish.
+Prototype build. Most planned features are present.
 
 ---
 
 Double quotations, `""`, are not allowed in names, as CommandLib uses them to group contents into a single argument. This does allow for whitespace in names, however.
+
+By default, empty vanity slots will not be loaded (leaves slot unchanged) while hidden vanity slots will clear their respective slot on load (removes the illusion). This behavior can be inverted by toggling `Invert Empty/Hidden Slot Behavior`. Note, the slot clear behavior is saved to outfits, not empty/hidden state; the toggle only affects how outfits are saved, not how they're loaded.
 
 When `"optional:wardrobe"` is not provided to a command, `DefaultWardrobe` from the config file is implicitly provided instead.
 
@@ -102,11 +104,15 @@ When `"optional:wardrobe"` is not provided to a chat command, this string is use
 
 Overrides Default Wardrobe to be certain data from your current character, effectively creating character specific wardrobes. Sports options for Slot and Name.
 
+- Invert Empty/Hidden Slot Behavior
+
+Swaps the behavior of empty and hidden vanity slots when saving outfits. While enabled, empty slots will mean to clear the slot on load while hidden slots will mean to leave the slot as-is. Only affects how outfits are saved, not how they're loaded; this toggle has no effect on existing outfit behavior.
+
 ---
 
-Save data is stored as JSON in `ATLYSS/ATLYSS_Data/profileCollections/Vanity_Dresser/outfitData.json`
+Save data is stored as JSON in `ATLYSS/ATLYSS_Data/profileCollections/Vanity_Dresser/outfitData.json`.
 
-There is no limit to the number of outfits saved. 
+There is no limit to the number of outfits or wardrobes saved. 
 
 JSON is read once on game launch, and each time you invoke `/vd reload`; it is written to with each call of `/vd save`/`/vd update`/`/vd rename`/`/vd renameWardrobe`/`/vd delete`.
 

@@ -18,6 +18,7 @@ public class VanityDresser : BaseUnityPlugin
     internal static ConfigEntry<bool> WardrobeFirst = null!;
     internal static ConfigEntry<string> DefaultWardrobe = null!;
     internal static ConfigEntry<Helpers.DefaultWardrobeOverride> DefaultWardrobeOverride = null!;
+    internal static ConfigEntry<bool> InvertEmptyHidden = null!;
     
     private readonly Commands _command = new();
     
@@ -41,6 +42,11 @@ public class VanityDresser : BaseUnityPlugin
             $"Overrides {
                 DefaultWardrobe.Definition.Key} to use the specified data from the current character instead. i.e. {
                     Helpers.DefaultWardrobeOverride.Slot} uses the current character's slot number.");
+        InvertEmptyHidden = Config.Bind("Outfit",
+            "InvertEmptyHidden",
+            false,
+            $"When enabled, swaps the behavior of empty and hidden vanity slots when saving. " +
+            $"Empty will mean clear while hidden will mean no change.");
         UnityEngine.Debug.Log($"{ModInfo.NAME} constructed!");
     }
 
@@ -97,6 +103,7 @@ public class VanityDresser : BaseUnityPlugin
                 tab.AddToggle("Toggle Wardrobe First Syntax", WardrobeFirst);
                 tab.AddTextField("Default Wardrobe", DefaultWardrobe, "Wardrobe...");
                 tab.AddDropdown("Override Default with Character...", DefaultWardrobeOverride);
+                tab.AddToggle("Invert Empty/Hidden Slot Behavior", InvertEmptyHidden);
             });
             Settings.OnApplySettings.AddListener(() =>
             {

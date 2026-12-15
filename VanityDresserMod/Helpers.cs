@@ -106,46 +106,86 @@ internal static class Helpers
         //Get & set the object by name for each slot
         //If a name isn't found (such as being empty) or results in an object that matches
         //the already set vanity item, no changes are made to that slot
-        var item = (ScriptableEquipment)(GameManager._current.Locate_Item(vanityData.Helm));
-        if (item && item != Player._mainPlayer._pEquipment._equips[Slot[Slots.Helm]]._vanityEquip)
+        //If a name is null, the slot is unset
+        ScriptableEquipment? item = null;
+
+        if (vanityData.Helm is not null)
         {
-            Player._mainPlayer._pEquipment._equips[Slot[Slots.Helm]]._vanityEquip = item;
+            item = (ScriptableEquipment)(GameManager._current.Locate_Item(vanityData.Helm));
+            if (item && item != Player._mainPlayer._pEquipment._equips[Slot[Slots.Helm]]._vanityEquip)
+            {
+                Player._mainPlayer._pEquipment._equips[Slot[Slots.Helm]]._vanityEquip = item;
+                VanityDresser.Log.LogDebug(_successDebug(Slot[Slots.Helm], vanityData.Helm));
+            }
+            else
+            {
+                VanityDresser.Log.LogDebug(_failureDebug(Slot[Slots.Helm], vanityData.Helm));
+            }
+        }
+        else
+        {
+            Player._mainPlayer._pEquipment._equips[Slot[Slots.Helm]]._vanityEquip = null;
             VanityDresser.Log.LogDebug(_successDebug(Slot[Slots.Helm], vanityData.Helm));
         }
+
+        if (vanityData.Chest is not null)
+        {
+            item = (ScriptableEquipment)(GameManager._current.Locate_Item(vanityData.Chest));
+            if (item && item != Player._mainPlayer._pEquipment._equips[Slot[Slots.Chest]]._vanityEquip)
+            {
+                Player._mainPlayer._pEquipment._equips[Slot[Slots.Chest]]._vanityEquip = item;
+                VanityDresser.Log.LogDebug(_successDebug(Slot[Slots.Chest], vanityData.Chest));
+            }
+            else
+            {
+                VanityDresser.Log.LogDebug(_failureDebug(Slot[Slots.Chest], vanityData.Chest));
+            }
+        }
         else
         {
-            VanityDresser.Log.LogDebug(_failureDebug(Slot[Slots.Helm], vanityData.Helm));
-        }
-        item = (ScriptableEquipment)(GameManager._current.Locate_Item(vanityData.Chest));
-        if (item && item != Player._mainPlayer._pEquipment._equips[Slot[Slots.Chest]]._vanityEquip)
-        {
-            Player._mainPlayer._pEquipment._equips[Slot[Slots.Chest]]._vanityEquip = item;
+            Player._mainPlayer._pEquipment._equips[Slot[Slots.Chest]]._vanityEquip = null;
             VanityDresser.Log.LogDebug(_successDebug(Slot[Slots.Chest], vanityData.Chest));
         }
+
+        if (vanityData.Leggings is not null)
+        {
+            item = (ScriptableEquipment)(GameManager._current.Locate_Item(vanityData.Leggings));
+            if (item && item != Player._mainPlayer._pEquipment._equips[Slot[Slots.Leggings]]._vanityEquip)
+            {
+                Player._mainPlayer._pEquipment._equips[Slot[Slots.Leggings]]._vanityEquip = item;
+                VanityDresser.Log.LogDebug(_successDebug(Slot[Slots.Leggings], vanityData.Leggings));
+            }
+            else
+            {
+                VanityDresser.Log.LogDebug(_failureDebug(Slot[Slots.Leggings], vanityData.Leggings));
+            }
+        }
         else
         {
-            VanityDresser.Log.LogDebug(_failureDebug(Slot[Slots.Chest], vanityData.Chest));
-        }
-        item = (ScriptableEquipment)(GameManager._current.Locate_Item(vanityData.Leggings));
-        if (item && item != Player._mainPlayer._pEquipment._equips[Slot[Slots.Leggings]]._vanityEquip)
-        {
-            Player._mainPlayer._pEquipment._equips[Slot[Slots.Leggings]]._vanityEquip = item;
+            Player._mainPlayer._pEquipment._equips[Slot[Slots.Leggings]]._vanityEquip = null;
             VanityDresser.Log.LogDebug(_successDebug(Slot[Slots.Leggings], vanityData.Leggings));
         }
+
+        if (vanityData.Cape is not null)
+        {
+            item = (ScriptableEquipment)(GameManager._current.Locate_Item(vanityData.Cape));
+            if (item && item != Player._mainPlayer._pEquipment._equips[Slot[Slots.Cape]]._vanityEquip)
+            {
+                Player._mainPlayer._pEquipment._equips[Slot[Slots.Cape]]._vanityEquip = item;
+                VanityDresser.Log.LogDebug(_successDebug(Slot[Slots.Cape], vanityData.Cape));
+            }
+            else
+            {
+                VanityDresser.Log.LogDebug(_failureDebug(Slot[Slots.Cape], vanityData.Cape));
+            }
+        }
         else
         {
-            VanityDresser.Log.LogDebug(_failureDebug(Slot[Slots.Leggings], vanityData.Leggings));
-        }
-        item = (ScriptableEquipment)(GameManager._current.Locate_Item(vanityData.Cape));
-        if (item && item != Player._mainPlayer._pEquipment._equips[Slot[Slots.Cape]]._vanityEquip)
-        {
-            Player._mainPlayer._pEquipment._equips[Slot[Slots.Cape]]._vanityEquip = item;
+            Player._mainPlayer._pEquipment._equips[Slot[Slots.Cape]]._vanityEquip = null;
             VanityDresser.Log.LogDebug(_successDebug(Slot[Slots.Cape], vanityData.Cape));
         }
-        else
-        {
-            VanityDresser.Log.LogDebug(_failureDebug(Slot[Slots.Cape], vanityData.Cape));
-        }
+        
+        //Shields can't be hidden, so they don't have null logic
         item = (ScriptableEquipment)(GameManager._current.Locate_Item(vanityData.Shield));
         if (item && item != Player._mainPlayer._pEquipment._equips[Slot[Slots.Shield]]._vanityEquip)
         {

@@ -1,6 +1,13 @@
 <!--suppress SpellCheckingInspection -->
 # Changelog
 
+## 0.5.0
+
+### Quality of Life
+- If a vanity slot is hidden at time of saving the outfit, loading said outfit will clear that slot instead of leaving it as-is.
+### EasySettings
+- Added `Invert Empty/Hidden Slot Behavior` toggle, so empty slots mean clear while hidden slots mean leave as-is. Changing this toggle only affects how outfits are saved, not how they're loaded.
+
 ## 0.4.1
 
 ### Quality of Life

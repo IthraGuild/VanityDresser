@@ -180,7 +180,9 @@ internal class Storage
                     new Dictionary<string, string>(Comparer)));
         }
 
-        if (!_outfitDict[wardrobe].TryAdd(outfit, new VanityOutfit(Player._mainPlayer._pEquipment._vanitySyncStruct)))
+        if (!_outfitDict[wardrobe].TryAdd(outfit, 
+                new VanityOutfit(Player._mainPlayer._pEquipment._vanitySyncStruct, 
+                    Player._mainPlayer._pVisual._playerAppearanceStruct)))
         {
             outfit = _outfitNameDict[wardrobe].Value[outfit];
             VanityDresser.Log.LogInfo($"{_outfitNameDict[wardrobe].Key} :: {
@@ -218,7 +220,8 @@ internal class Storage
             return false;
         }
 
-        _outfitDict[wardrobe][outfit] = new VanityOutfit(Player._mainPlayer._pEquipment._vanitySyncStruct);
+        _outfitDict[wardrobe][outfit] = new VanityOutfit(Player._mainPlayer._pEquipment._vanitySyncStruct,
+            Player._mainPlayer._pVisual._playerAppearanceStruct);
         outfit = _outfitNameDict[wardrobe].Value[outfit];
         VanityDresser.Log.LogInfo($"{_outfitNameDict[wardrobe].Key} :: {outfit} updated in cache.");
 
