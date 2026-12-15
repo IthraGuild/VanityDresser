@@ -1,6 +1,9 @@
 <!--suppress SpellCheckingInspection -->
 # Changelog
 
+## 0.5.1
+- Added `null` check to shield loading logic, making it consistent with other slots.
+
 ## 0.5.0
 
 ### Quality of Life

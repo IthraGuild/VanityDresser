@@ -184,17 +184,24 @@ internal static class Helpers
             Player._mainPlayer._pEquipment._equips[Slot[Slots.Cape]]._vanityEquip = null;
             VanityDresser.Log.LogDebug(_successDebug(Slot[Slots.Cape], vanityData.Cape));
         }
-        
-        //Shields can't be hidden, so they don't have null logic
-        item = (ScriptableEquipment)(GameManager._current.Locate_Item(vanityData.Shield));
-        if (item && item != Player._mainPlayer._pEquipment._equips[Slot[Slots.Shield]]._vanityEquip)
+
+        if (vanityData.Shield is not null)
         {
-            Player._mainPlayer._pEquipment._equips[Slot[Slots.Shield]]._vanityEquip = item;
-            VanityDresser.Log.LogDebug(_successDebug(Slot[Slots.Shield], vanityData.Shield));
+            item = (ScriptableEquipment)(GameManager._current.Locate_Item(vanityData.Shield));
+            if (item && item != Player._mainPlayer._pEquipment._equips[Slot[Slots.Shield]]._vanityEquip)
+            {
+                Player._mainPlayer._pEquipment._equips[Slot[Slots.Shield]]._vanityEquip = item;
+                VanityDresser.Log.LogDebug(_successDebug(Slot[Slots.Shield], vanityData.Shield));
+            }
+            else
+            {
+                VanityDresser.Log.LogDebug(_failureDebug(Slot[Slots.Shield], vanityData.Shield));
+            }
         }
         else
         {
-            VanityDresser.Log.LogDebug(_failureDebug(Slot[Slots.Shield], vanityData.Shield));
+            Player._mainPlayer._pEquipment._equips[Slot[Slots.Shield]]._vanityEquip = null;
+            VanityDresser.Log.LogDebug(_successDebug(Slot[Slots.Shield], vanityData.Shield));
         }
         
         //This updates the inventory icons if you were looking at them
