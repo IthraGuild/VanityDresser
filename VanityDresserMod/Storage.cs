@@ -1,3 +1,4 @@
+using static VanityDresser.StorageHelper;
 using BepInEx;
 using Newtonsoft.Json;
 
@@ -5,21 +6,24 @@ namespace VanityDresser;
 
 internal class Storage
 {
-    private static readonly StringComparer Comparer = StringComparer.FromComparison(Helpers.DefaultStringComparison);
-    
     //<wardrobe, <name, outfit>>
     private Dictionary<string, Dictionary<string, VanityOutfit>> _outfitDict = new(Comparer);
     private Dictionary<string, KeyValuePair<string, Dictionary<string, string>>> _outfitNameDict = new(Comparer);
     
-    private static string OutfitDataDirectory => 
-        Path.Combine(Path.GetDirectoryName(Paths.ExecutablePath)!, 
-            "ATLYSS_Data", 
-            "profileCollections", 
-            "Vanity_Dresser");
-    private static string OutfitDataFile => 
-        Path.Combine(OutfitDataDirectory, 
-            "outfitData.json");
+    //Utility
 
+    internal void UpdateToHomebreweryV5()
+    {
+        foreach (var wardrobe in _outfitDict.Values)
+        {
+            foreach (var outfit in wardrobe)
+            {
+                outfit.Value.UpdateToHomebreweryV5();
+            }
+        }
+        SaveFile();
+    }
+    
     private void RemoveEmptyWardrobe(string wardrobe)
     {
         if (_outfitDict[wardrobe].Count != 0)
@@ -84,6 +88,8 @@ internal class Storage
         return success;
     }
 
+    //File IO
+    
     private void SaveFile()
     {
         if (!Directory.Exists(OutfitDataDirectory))
@@ -115,7 +121,7 @@ internal class Storage
         else
         {
             VanityDresser.Log.LogError("Unable to save cache as JSON.");
-            if (task.Exception is not null)
+            if (task.Exception != null)
             {
                 foreach (var e in task.Exception.InnerExceptions)
                 {
@@ -168,10 +174,12 @@ internal class Storage
         return success;
     }
 
-    internal bool Save(ref string outfit, ref string? wardrobe)
+    //Cache management
+    
+    internal bool Save(ref string outfit, ref string? wardrobe, bool saveDye = true, Slots? saveHbDye = null)
     {
         var wardrobeIsNull = wardrobe is null;
-        wardrobe ??= Helpers.GetDefaultWardrobe;
+        wardrobe ??= GetDefaultWardrobe;
         
         if (_outfitDict.TryAdd(wardrobe, new Dictionary<string, VanityOutfit>(Comparer)))
         {
@@ -182,7 +190,9 @@ internal class Storage
 
         if (!_outfitDict[wardrobe].TryAdd(outfit, 
                 new VanityOutfit(Player._mainPlayer._pEquipment._vanitySyncStruct, 
-                    Player._mainPlayer._pVisual._playerAppearanceStruct)))
+                    Player._mainPlayer._pVisual._playerAppearanceStruct,
+                    saveDye,
+                    saveHbDye)))
         {
             outfit = _outfitNameDict[wardrobe].Value[outfit];
             VanityDresser.Log.LogInfo($"{_outfitNameDict[wardrobe].Key} :: {
@@ -201,10 +211,10 @@ internal class Storage
         return true;
     }
 
-    internal bool Update(ref string outfit, ref string? wardrobe)
+    internal bool Update(ref string outfit, ref string? wardrobe, bool saveDye = true, Slots? saveHbDye = null)
     {
         var wardrobeIsNull = wardrobe is null;
-        wardrobe ??= Helpers.GetDefaultWardrobe;
+        wardrobe ??= GetDefaultWardrobe;
 
         if (!_outfitDict.ContainsKey(wardrobe) || !_outfitDict[wardrobe].ContainsKey(outfit))
         {
@@ -221,7 +231,9 @@ internal class Storage
         }
 
         _outfitDict[wardrobe][outfit] = new VanityOutfit(Player._mainPlayer._pEquipment._vanitySyncStruct,
-            Player._mainPlayer._pVisual._playerAppearanceStruct);
+            Player._mainPlayer._pVisual._playerAppearanceStruct,
+            saveDye,
+            saveHbDye);
         outfit = _outfitNameDict[wardrobe].Value[outfit];
         VanityDresser.Log.LogInfo($"{_outfitNameDict[wardrobe].Key} :: {outfit} updated in cache.");
 
@@ -234,13 +246,13 @@ internal class Storage
     internal bool Load(ref string outfit, ref string? wardrobe)
     {
         var wardrobeIsNull = wardrobe is null;
-        wardrobe ??= Helpers.GetDefaultWardrobe;
+        wardrobe ??= GetDefaultWardrobe;
 
         if (
             !(_outfitDict.ContainsKey(wardrobe) 
-              || Helpers.NearestMatch(wardrobe, _outfitDict.Keys.ToList(), ref wardrobe))
+              || NearestMatch(wardrobe, _outfitDict.Keys.ToList(), ref wardrobe))
             || !(_outfitDict[wardrobe].ContainsKey(outfit) 
-                 || Helpers.NearestMatch(outfit, _outfitDict[wardrobe].Keys.ToList(), ref outfit))
+                 || NearestMatch(outfit, _outfitDict[wardrobe].Keys.ToList(), ref outfit))
             )
         {
             if (_outfitDict.ContainsKey(wardrobe))
@@ -255,7 +267,7 @@ internal class Storage
             return false;
         }
         
-        Helpers.UpdateVanity(_outfitDict[wardrobe][outfit]);
+        UpdateVanity(_outfitDict[wardrobe][outfit]);
         outfit = _outfitNameDict[wardrobe].Value[outfit];
         VanityDresser.Log.LogInfo($"Loaded {_outfitNameDict[wardrobe].Key} :: {outfit} from cache.");
         
@@ -266,7 +278,7 @@ internal class Storage
     internal bool Delete(ref string outfit, ref string? wardrobe)
     {
         var wardrobeIsNull = wardrobe is null;
-        wardrobe ??= Helpers.GetDefaultWardrobe;
+        wardrobe ??= GetDefaultWardrobe;
 
         if (!_outfitDict.ContainsKey(wardrobe) || !_outfitDict[wardrobe].Remove(outfit))
         {
@@ -296,58 +308,7 @@ internal class Storage
         }
         return true;
     }
-
-    internal List<string> GetOutfitNames(ref string? wardrobe)
-    {
-        wardrobe ??= Helpers.GetDefaultWardrobe;
-
-        List<string> names = [];
-
-        if (!(_outfitDict.ContainsKey(wardrobe)
-              || Helpers.NearestMatch(wardrobe, _outfitDict.Keys.ToList(), ref wardrobe)))
-        {
-            return names;
-        }
-        
-        wardrobe = _outfitNameDict[wardrobe].Key;
-        names = _outfitDict[wardrobe].Keys.ToList();
-        names.Sort(Comparer);
-        return names;
-    }
-
-    internal List<string> GetAllOutfitNames(string? color1 = null, string? color2 = null)
-    {
-        List<string> names = [];
-        
-        var wardrobes = _outfitDict.Keys.ToList();
-        wardrobes.Sort(Comparer);
-        foreach (var wardrobe in wardrobes)
-        {
-            var outfits = _outfitDict[wardrobe].Keys.ToList();
-            outfits.Sort(Comparer);
-            foreach (var outfit in outfits)
-            {
-                names.Add($"{Helpers.OrderOutfitWardrobe(outfit, wardrobe, color1, color2)}");
-            }
-        }
-        
-        return names;
-    }
-
-    internal List<string> GetAllWardrobeNames()
-    {
-        List<string> names = [];
-
-        foreach (var wardrobe in _outfitDict)
-        {
-            names.Add($"{wardrobe.Key}");
-        }
-        
-        names.Sort(Comparer);
-        
-        return names;
-    }
-
+    
     internal int RenameOutfit(ref string oldOutfit, 
         ref string? oldWardrobe, 
         ref string newOutfit, 
@@ -360,7 +321,7 @@ internal class Storage
         var oldWardrobeIsNull = oldWardrobe is null;
         var newWardrobeIsNull = newWardrobe is null;
         
-        oldWardrobe ??= Helpers.GetDefaultWardrobe;
+        oldWardrobe ??= GetDefaultWardrobe;
 
         //Check oldOutfit exists
         if (!_outfitDict.ContainsKey(oldWardrobe) || !_outfitDict[oldWardrobe].ContainsKey(oldOutfit))
@@ -393,13 +354,13 @@ internal class Storage
             newWardrobe = _outfitNameDict[newWardrobe].Key;
 
             //Check newOutfit does not already exist, exclude case for simply renaming without moving
-            if (!oldWardrobe.Equals(newWardrobe, Helpers.DefaultStringComparison)
+            if (!oldWardrobe.Equals(newWardrobe, DefaultStringComparison)
                 && _outfitDict[newWardrobe].ContainsKey(newOutfit))
             {
                 newOutfit = _outfitNameDict[newWardrobe].Value[newOutfit];
                 VanityDresser.Log.LogInfo(
-                    $"{newWardrobe} :: {newOutfit} already exists in cache, aborting rename of {oldWardrobe} :: {
-                        oldOutfit}.");
+                    $"{newWardrobe} :: {newOutfit} already exists in cache, aborting rename of {oldWardrobe} :: " +
+                    $"{oldOutfit}.");
                 
                 if (oldWardrobeIsNull)
                 {
@@ -452,7 +413,7 @@ internal class Storage
 
         //Rename oldWardrobe
         if (!_outfitDict.ContainsKey(newWardrobe) 
-            || oldWardrobe.Equals(newWardrobe, Helpers.DefaultStringComparison))
+            || oldWardrobe.Equals(newWardrobe, DefaultStringComparison))
         {
             _outfitDict.Remove(oldWardrobe);
             _outfitNameDict.Remove(oldWardrobe);
@@ -478,8 +439,8 @@ internal class Storage
             }
             else
             {
-                VanityDresser.Log.LogInfo($"Cannot migrate {oldWardrobe} :: {outfit.Key} to {
-                    _outfitNameDict[newWardrobe].Key}, already exists.");
+                VanityDresser.Log.LogInfo($"Cannot migrate {oldWardrobe} :: {outfit.Key} to " +
+                                          $"{_outfitNameDict[newWardrobe].Key}, already exists.");
                 success = false;
             }
         }
@@ -503,5 +464,37 @@ internal class Storage
         SaveFile();
         
         return success ? mergeSuccess : mergeFailure;
+    }
+
+    internal List<string> GetOutfitNames(ref string? wardrobe)
+    {
+        wardrobe ??= GetDefaultWardrobe;
+
+        List<string> names = [];
+
+        if (!(_outfitDict.ContainsKey(wardrobe)
+              || NearestMatch(wardrobe, _outfitDict.Keys.ToList(), ref wardrobe)))
+        {
+            return names;
+        }
+        
+        wardrobe = _outfitNameDict[wardrobe].Key;
+        names = _outfitDict[wardrobe].Keys.ToList();
+        names.Sort(Comparer);
+        return names;
+    }
+
+    internal List<string> GetAllWardrobeNames()
+    {
+        List<string> names = [];
+
+        foreach (var wardrobe in _outfitDict)
+        {
+            names.Add($"{wardrobe.Key}");
+        }
+        
+        names.Sort(Comparer);
+        
+        return names;
     }
 }

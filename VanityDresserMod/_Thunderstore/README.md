@@ -1,130 +1,149 @@
-# Vanity Dresser Mod
-
-Save/load vanity outfits.
-
+# Vanity Dresser
+Create and manage vanity outfits.\
 Prototype build. Most planned features are present.
 
 ---
+## Dependencies
+<details><summary></summary>
 
-Double quotations, `""`, are not allowed in names, as CommandLib uses them to group contents into a single argument. This does allow for whitespace in names, however.
+- [BepInEx](https://thunderstore.io/c/atlyss/p/BepInEx/BepInExPack/)\
+  Hard requirement. Allows modding.
 
-By default, empty vanity slots will not be loaded (leaves slot unchanged) while hidden vanity slots will clear their respective slot on load (removes the illusion). This behavior can be inverted by toggling `Invert Empty/Hidden Slot Behavior`. Note, the slot clear behavior is saved to outfits, not empty/hidden state; the toggle only affects how outfits are saved, not how they're loaded.
+- [AtlyssCommandLib](https://thunderstore.io/c/atlyss/p/Soggy_Pancake/AtlyssCommandLib/)\
+  Hard requirement. Enables chat commands.
 
-When `"optional:wardrobe"` is not provided to a command, `DefaultWardrobe` from the config file is implicitly provided instead.
+- [EasySettings](https://thunderstore.io/c/atlyss/p/Nessie/EasySettings/v/1.2.1/)\
+  Soft requirement. Enables runtime modification of config settings through a menu.
 
-By default, `DefaultWardrobe` is overriden to be your current character's slot number, effectively character specific wardrobes.
-
-Chat messages use yellow for system defined names/values, cyan for user defined name/values, and red for error text.
-
----
-
-## Chat Commands:
-
-- `/vd`
-
-Root command.
-
-Aliases: `vanitydresser`
-
-- `/vd save "outfit" "optional:wardrobe"`
-
-Save your current vanity slots as "outfit" in "wardrobe".
-
-Aliases: `sav`, `register`, `tag`, `add`
-
-- `/vd update "outfit" "optiona:wardrobe"`
-
-Save your current vanity slots to an existing outfit, overwriting its current contents.
-
-Aliases: `upd`, `overwrite`, `rewrite`, `redo`
-
-- `/vd load "outfit" "optional:wardrobe"`
-
-Applies a saved outfit to your vanity slots, items not required. Performs nearest match for both `"outfit"` and `"optional:wardrobe"` when either is 3 characters or longer, respectively.
-
-Aliases: `lod`, `equip`, `wear`, `use`
-
-- `/vd delete "outfit" "optional:wardrobe"`
-
-Removes the named outfit from save data.
-
-Aliases: `del`, `remove`, `burn`
-
-- `/vd rename "outfitFrom" "optional:wardrobeFrom" "outfitTo" "optional:wardrobeTo"`
-
-Renames `"outfitFrom"` to `"outfitTo"`. 
-For 3 arguments, `"optional:wardrobeTo"` is omitted and the rename is performed inplace.
-For 4 arguments, the outfit is moved to `"optional:wardrobeTo"` in addition to being renamed.
-
-Aliases: `rnm`
-
-- `/vd renameWardrobe "wardrobeFrom" "wardrobeTo"`
-
-Renames `"wardrobeFrom"` to `"wardrobeTo"`. If `"wardrobeTo"` exists, `"wardrobeFrom"` is merged into `"wardrobeTo"` and `"wardrobeTo"`'s name is updated.
-
-Aliases: `rnw`, `renameWdr`, `migrate`, `merge`
-
-- `/vd list "optional:wardrobe"`
-
-Lists all saved outfits within a given wardrobe, newline separated. Performs nearest match when `"optional:wardrobe"` is 3 characters or longer.
-
-Aliases: `lst`, `browse`
-
-- `/vd listall`
-
-Lists all saved outfits by wardrobe, newline separated.
-
-Aliases: `lsa`, `browseall`
-
-- `/vd listwardrobe`
-
-Lists all wardrobes in save data, newline separated.
-
-Aliases: `lsw`, `listWdr`, `listWardrobes`, `browseWdr`, `browseWardrobe`, `browseWardrobes`
-
-- `/vd reload`
-
-Reloads outfit data from the JSON file used to save outfits. Only useful if you want to manually edit the save data. Will fall back to already cached data if a parsing error occurs.
-
-Aliases: `rld`, `initialize`, `init`, `refresh`
+- [Homebrewery](https://thunderstore.io/c/atlyss/p/Catman232/Homebrewery/)\
+  Soft requirement. Enables saving/loading of HB's per slot dyes.
+</details>
 
 ---
+## Notable Behavior
+<details><summary></summary>
 
-### EasySettings
+- Once an outfit is saved, the respective items are no longer required to load said outfit. Not even Illusion Stones!
 
-- Toggle Wardrobe First Syntax
+- Names can contain any character you can enter into the chat box. Of note, double quotations (`""`) are used by CommandLib to group contents into a single argument (otherwise whitespace separated), so you can't pass them into an argument.
 
-Switches around the chat command syntax from `"outfit" "optional:wardrobe"` to `"optional:wardrobe" "outfit"` while enabled.
+- Outfits within the same wardrobe cannot share a name. Commands will fail if you try to do so. Wardrobes are like folders for your outfits.
 
-- Default Wardrobe
+- By default, current dyes (including HB slot dyes, if available) are saved to the outfit. This behavior can be overriden with optional arguments `"optional:saveDye(bitFlag)"` (`0` - `1`) and `"optional:saveHBDye(bitField)"` (`0000` - `1111`) on commands that support them.
 
-When `"optional:wardrobe"` is not provided to a chat command, this string is used instead.
+- When `"optional:wardrobe"` is not provided to a command, `Default Wardrobe` from the settings is implicitly provided instead.
 
-- Override Default with Character...
+- When `"optional:saveDye(bitFlag)"` is not provided to a command, `1` (true) is implicitly provided.
 
-Overrides Default Wardrobe to be certain data from your current character, effectively creating character specific wardrobes. Sports options for Slot and Name.
+- When `"optional:saveHBDye(bitField)"` is not provided to a command, its bits are implicitly set to match `"optional:saveDye(bitFlag)"` (`1111` or `0000`). Each bit corresponds to a different HB slot dye: (left-to-right) Helm, Cape, Chest, Leggings.
 
-- Invert Empty/Hidden Slot Behavior
+- By default, `Default Wardrobe` is overriden to be your current character's slot number, effectively creating character specific wardrobes. All wardrobes are accessible to all characters via `"optional:wardrobe"` arguments, except when `Always Use Default Wardrobe` is enabled in the settings.
 
-Swaps the behavior of empty and hidden vanity slots when saving outfits. While enabled, empty slots will mean to clear the slot on load while hidden slots will mean to leave the slot as-is. Only affects how outfits are saved, not how they're loaded; this toggle has no effect on existing outfit behavior.
+- By default, empty vanity slots will not be loaded (leaves slot unchanged), while hidden vanity slots will clear their respective slot on load (removes the illusion). `Invert Empty/Hidden Slot Behavior` in the settings changes this behavior. Note: The slot *behavior* is saved to outfits, *not* empty/hidden state; the toggle only affects how outfits are saved, not how they're loaded.
+
+- Chat messages are in yellow, with cyan highlighting for key information, and red for errors. Additional information is logged to the BepInEx console.
+
+- By default, outfit and wardrobe names are displayed in cyan. This can be changed with `Color of Outfit Names` and `Color of Wardrobe Names` in the settings.
+</details>
 
 ---
+## Chat Commands
+<details><summary></summary>
 
-Save data is stored as JSON in `ATLYSS/ATLYSS_Data/profileCollections/Vanity_Dresser/outfitData.json`.
+- `/vd` - `/vanitydresser`\
+  Root command.
 
-There is no limit to the number of outfits or wardrobes saved. 
+- `/vd save "outfit" "optional:wardrobe" "optional:saveDye(bitFlag)" "optional:saveHBDye(bitField)"`\
+  Saves your current vanity slots and dye as "outfit" in "wardrobe". Will create "wardrobe" automatically. "saveDye" can be `1` or `0`, to save your current dye or not. "saveHBDye" is 4 bits, each corresponding to a different HB slot dye: (left-to-right) Helm, Cape, Chest, Leggings. "wardrobe" must be specified for "saveDye" and "saveHBDye" to become accessible.\
+  Aliases: `sav`, `register`, `tag`, `add`.
 
-JSON is read once on game launch, and each time you invoke `/vd reload`; it is written to with each call of `/vd save`/`/vd update`/`/vd rename`/`/vd renameWardrobe`/`/vd delete`.
+- `/vd update "outfit" "optional:wardrobe" "optional:saveDye(bitFlag)" "optional:saveHBDye(bitField)"`\
+  Saves your current vanity slots and dye to an existing outfit, overwriting its current contents.\
+  Aliases: `upd`, `overwrite`, `rewrite`, `redo`.
+
+- `/vd load "outfit" "optional:wardrobe"`\
+  Applies a saved outfit to your vanity slots and dye, items not required. Performs nearest match for both "outfit" and "wardrobe" when either is 3 characters or longer, respectively.\
+  Aliases: `lod`, `equip`, `wear`, `use`.
+
+- `/vd delete "outfit" "optional:wardrobe"`\
+  Removes the named outfit from save data.\
+  Aliases: `del`, `remove`, `burn`.
+
+- `/vd rename "outfitFrom" "optional:wardrobeFrom" "outfitTo" "optional:wardrobeTo"`\
+  Renames "outfitFrom" to "outfitTo". For 3 arguments: "outfitFrom" in "wardrobeFrom" is renamed to "outfitTo". For 4 arguments: "outfitFrom" in "wardrobeFrom" is renamed to "outfitTo" and moved to "wardrobeTo".\
+  Aliases: `rnm`, `move`.
+
+- `/vd renameWardrobe "wardrobeFrom" "wardrobeTo"`\
+  Renames "wardrobeFrom" to "wardrobeTo". If "wardrobeTo" exists, "wardrobeFrom" is merged into "wardrobeTo" and "wardrobeTo"'s name is updated.\
+  Aliases: `rnw`, `renameWdr`, `migrate`, `merge`.
+
+- `/vd list "optional:wardrobe"`\
+  Lists all saved outfits within a given wardrobe, comma separated. Performs nearest match when "wardrobe" is 3 characters or longer.\
+  Aliases: `lst`, `browse`.
+
+- `/vd listall`\
+  Lists all saved outfits by wardrobe, as if you called `/vd list` for every wardrobe.\
+  Aliases: `lsa`, `browseAll`
+
+- `/vd listwardrobe`\
+  Lists all wardrobes in save data, comma separated.\
+  Aliases: `lsw`, `listWdr`, `listWardrobes`, `browseWdr`, `browseWardrobe`, `browseWardrobes`
+
+- `/vd reload`\
+  Reloads outfits from the JSON file used to save data. Only useful if you want to manually edit the data. Will fall back to already cached data if a parsing error occurs.\
+  Aliases: `rld`, `initialize`, `init`, `refresh`
+</details>
 
 ---
+## EasySettings
+<details><summary></summary>
 
-### Credits
+- `Toggle Wardrobe First Syntax` (Toggle)\
+  Switches around the chat command syntax from `"outfit" "optional:wardrobe"` to `"optional:wardrobe" "outfit"` while enabled.
 
+- `Default Wardrobe` (TextField)\
+  When `"optional:wardrobe"` is not provided to a chat command, this string is used instead.
+
+- `Always Use Default Wardrobe` (Toggle)\
+  Removes `"optional:wardrobe"` from all commands, forcing the use of `Default Wardrobe`.
+
+- `Override Default with Character...` (Dropdown)\
+  Overrides `Default Wardrobe` to be certain data from your current character, effectively creating character specific wardrobes.\
+  Options: `None` (disable override), `Slot`, `Name`.
+
+- `Invert Empty/Hidden Slot Behavior` (Toggle)\
+  Swaps the behavior of empty and hidden vanity slots when saving outfits. While enabled, empty slots will clear the slot on load while hidden slots will leave it as-is. Only affects how outfits are saved, not how they're loaded; this toggle has no effect on existing outfit behavior.
+
+- `Color of Outfit Names` (Dropdown)\
+  Changes the color of outfit names in chat messages.\
+  Options: `Black`, `Blue`, `Brown`, `Cyan`, `DarkBlue`, `Green`, `Grey`, `LightBlue`, `Lime`, `Magenta`, `Maroon`, `Navy`, `Olive`, `Orange`, `Purple`, `Red`, `Silver`, `Teal`, `White`, `Yellow`.
+
+- `Color of Wardrobes Names` (Dropdown)\
+  Changes the color of wardrobe names in chat messages.\
+  Options: `Black`, `Blue`, `Brown`, `Cyan`, `DarkBlue`, `Green`, `Grey`, `LightBlue`, `Lime`, `Magenta`, `Maroon`, `Navy`, `Olive`, `Orange`, `Purple`, `Red`, `Silver`, `Teal`, `White`, `Yellow`.
+</details>
+
+---
+## Save Data
+<details><summary></summary>
+
+- Save data is stored as JSON at `ATLYSS/ATLYSS_Data/profileCollections/Vanity_Dresser/outfitData.json`.
+  - `""` leaves the slot as-is on load, while `null` clears it.
+  - `null` dye info leaves the slot as-is.
+- There is no limit to the number of outfits or wardrobes saved.
+- JSON is read once on game launch, then each time you invoke `/vd reload`.\
+  It is written to with each call of `/vd save`/`/vd update`/`/vd delete`/`/vd rename`/`/vd renameWardrobe`.
+</details>
+
+---
+## Credits
 - Kiseff for making ATLYSS.
+- Soggy_Pancake, Marioalexsan, Nessie, Catman for developing the frameworks this mod uses.
 - Marioalexsan, Catman, ZeinaKC, Soggy_Pancake for pointing me to the resources needed to get started.
-- ZeinaKC, Catman, Marioalexsan, Soggy_Pancake for bouncing off feature ideas and code implementations.
-- ZeinaKC, WeafyAnna, RadioReaper for testing & feedback.
+- ZeinaKC, Catman, Marioalexsan, RadioReaper, Soggy_Pancake for bouncing off feature ideas and code implementations.
+- ZeinaKC, RadioReaper, WeafyAnna for testing & feedback.
 - WeafyAnna for drawing the icon.
-- Soggy_Pancake, Marioalexsan, Nessie for developing the frameworks this mod uses.
+- ZeinaKC for iterating on the ReadMe.
+- ZeinaKC for helping test dye synchronicity in multiplayer.
 - NunyaBusiness for morale support.
 - Catman for plunging me down the hellhole known as async.

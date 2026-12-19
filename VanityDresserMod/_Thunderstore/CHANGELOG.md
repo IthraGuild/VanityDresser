@@ -1,7 +1,26 @@
-<!--suppress SpellCheckingInspection -->
 # Changelog
 
+## 0.6.0
+
+### Quality of Life
+- Dye information is now saved with outfits. Soft dependency for Homebrewery added, to save its per slot dyes.
+- Updated ReadMe formatting with help of ZeinaKC.
+- Redid text highlighting of chat messages. Yellow is now the default color, with cyan for key information, and red for errors.
+- Laid groundwork for upgrade to Homebrewery V5. Existing outfits should work as expected on V5, though the new HB dye slot feature will become disabled until a proper patch is made.
+### EasySettings
+- Added `Always Use Default Wardrobe` toggle, does what it says on the tin.
+- Added `Color of Outfit Names` and `Color of Wardrobe Names` dropdowns, letting you customize what color they appear as in chat.
+### Commands
+- Added bit flag and bit field optional arguments to `/vd save` and `/vd update`, allowing manual control of saved dye information. See ReadMe for details.
+- Added `move` alias to `/vd rename`.
+- Updated `/vd rename` help message to use `outfitFrom`/`To` and `wardrobeFrom`/`To` to aid understanding.
+- Changed print format of `/vd listall` to be as if you had called `/vd list` on every wardrobe.
+### Config
+- Added `HomebreweryVersion` string to track HB version. Used to run the upgrade script automatically.
+
 ## 0.5.1
+
+### Quality of Life
 - Added `null` check to shield loading logic, making it consistent with other slots.
 
 ## 0.5.0

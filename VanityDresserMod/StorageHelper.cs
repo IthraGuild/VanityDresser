@@ -1,0 +1,228 @@
+using System.Runtime.CompilerServices;
+using BepInEx;
+using Homebrewery;
+using Homebrewery.Code.Component;
+using Homebrewery.Code.Enums;
+
+namespace VanityDresser;
+
+internal static class StorageHelper
+{
+    internal const StringComparison DefaultStringComparison = StringComparison.OrdinalIgnoreCase;
+    internal static readonly StringComparer Comparer = StringComparer.FromComparison(DefaultStringComparison);
+
+    //Paths
+    
+    internal static string OutfitDataDirectory => 
+        Path.Combine(Path.GetDirectoryName(Paths.ExecutablePath)!, 
+            "ATLYSS_Data", 
+            "profileCollections", 
+            "Vanity_Dresser");
+    
+    internal static string OutfitDataFile => 
+        Path.Combine(OutfitDataDirectory, 
+            "outfitData.json");
+
+    //Error reporting
+    
+    private static string _successDebug(string slot, string? value) =>
+        $"Equipped \"{value ?? string.Empty}\" to {slot} slot.";
+    private static string _failureDebug(string slot, string? value) =>
+        $"{slot} item \"{value ?? string.Empty}\" either not found or already equipped.";
+
+    //Default Wardrobe
+    
+    private static string GetCurrentCharacterSlot => 
+        (ProfileDataManager._current.SelectedFileIndex+1).ToString();
+    private static string GetCurrentCharacterName =>
+        Player._mainPlayer._nickname;
+    internal static string GetDefaultWardrobe => VanityDresser.DefaultWardrobeOverride.Value switch
+    {
+        DefaultWardrobeOverrides.Name => GetCurrentCharacterName,
+        DefaultWardrobeOverrides.Slot => GetCurrentCharacterSlot,
+        _ => VanityDresser.DefaultWardrobe.Value
+    };
+
+    //Utility
+    
+    //match is ref instead of out because we want to leave the value as-is on failure
+    internal static bool NearestMatch(string name, List<string> names, ref string match, 
+        StringComparison comparison = DefaultStringComparison)
+    {
+        if (name.Length < 3)
+        {
+            return false;
+        }
+        
+        var cache = match;
+        
+        match = (from n in names.Where(n => n.Contains(name, comparison))
+                orderby n.Length
+                select n)
+            .FirstOrDefault();
+        if (match != null)
+        {
+            return true;
+        }
+
+        match = cache;
+        return false;
+    }
+    
+    internal static void UpdateVanity(VanityOutfit vanityData)
+    {
+        //Get & set the object by name for each slot
+        //If a name isn't found (such as being empty) or results in an object that matches
+        //the already set vanity item, no changes are made to that slot
+        //If a name is null, the slot is unset
+        ScriptableEquipment? item;
+
+        if (vanityData.Helm != null)
+        {
+            item = (ScriptableEquipment)(GameManager._current.Locate_Item(vanityData.Helm));
+            if (item && item != Player._mainPlayer._pEquipment._equips[nameof(Slots.Helm)]._vanityEquip)
+            {
+                Player._mainPlayer._pEquipment._equips[nameof(Slots.Helm)]._vanityEquip = item;
+                VanityDresser.Log.LogDebug(_successDebug(nameof(Slots.Helm), vanityData.Helm));
+            }
+            else
+            {
+                VanityDresser.Log.LogDebug(_failureDebug(nameof(Slots.Helm), vanityData.Helm));
+            }
+        }
+        else
+        {
+            Player._mainPlayer._pEquipment._equips[nameof(Slots.Helm)]._vanityEquip = null;
+            VanityDresser.Log.LogDebug(_successDebug(nameof(Slots.Helm), vanityData.Helm));
+        }
+
+        if (vanityData.Chest != null)
+        {
+            item = (ScriptableEquipment)(GameManager._current.Locate_Item(vanityData.Chest));
+            if (item && item != Player._mainPlayer._pEquipment._equips[nameof(Slots.Chest)]._vanityEquip)
+            {
+                Player._mainPlayer._pEquipment._equips[nameof(Slots.Chest)]._vanityEquip = item;
+                VanityDresser.Log.LogDebug(_successDebug(nameof(Slots.Chest), vanityData.Chest));
+            }
+            else
+            {
+                VanityDresser.Log.LogDebug(_failureDebug(nameof(Slots.Chest), vanityData.Chest));
+            }
+        }
+        else
+        {
+            Player._mainPlayer._pEquipment._equips[nameof(Slots.Chest)]._vanityEquip = null;
+            VanityDresser.Log.LogDebug(_successDebug(nameof(Slots.Chest), vanityData.Chest));
+        }
+
+        if (vanityData.Leggings != null)
+        {
+            item = (ScriptableEquipment)(GameManager._current.Locate_Item(vanityData.Leggings));
+            if (item && item != Player._mainPlayer._pEquipment._equips[nameof(Slots.Leggings)]._vanityEquip)
+            {
+                Player._mainPlayer._pEquipment._equips[nameof(Slots.Leggings)]._vanityEquip = item;
+                VanityDresser.Log.LogDebug(_successDebug(nameof(Slots.Leggings), vanityData.Leggings));
+            }
+            else
+            {
+                VanityDresser.Log.LogDebug(_failureDebug(nameof(Slots.Leggings), vanityData.Leggings));
+            }
+        }
+        else
+        {
+            Player._mainPlayer._pEquipment._equips[nameof(Slots.Leggings)]._vanityEquip = null;
+            VanityDresser.Log.LogDebug(_successDebug(nameof(Slots.Leggings), vanityData.Leggings));
+        }
+
+        if (vanityData.Cape != null)
+        {
+            item = (ScriptableEquipment)(GameManager._current.Locate_Item(vanityData.Cape));
+            if (item && item != Player._mainPlayer._pEquipment._equips[nameof(Slots.Cape)]._vanityEquip)
+            {
+                Player._mainPlayer._pEquipment._equips[nameof(Slots.Cape)]._vanityEquip = item;
+                VanityDresser.Log.LogDebug(_successDebug(nameof(Slots.Cape), vanityData.Cape));
+            }
+            else
+            {
+                VanityDresser.Log.LogDebug(_failureDebug(nameof(Slots.Cape), vanityData.Cape));
+            }
+        }
+        else
+        {
+            Player._mainPlayer._pEquipment._equips[nameof(Slots.Cape)]._vanityEquip = null;
+            VanityDresser.Log.LogDebug(_successDebug(nameof(Slots.Cape), vanityData.Cape));
+        }
+
+        if (vanityData.Shield != null)
+        {
+            item = (ScriptableEquipment)(GameManager._current.Locate_Item(vanityData.Shield));
+            if (item && item != Player._mainPlayer._pEquipment._equips[nameof(Slots.Shield)]._vanityEquip)
+            {
+                Player._mainPlayer._pEquipment._equips[nameof(Slots.Shield)]._vanityEquip = item;
+                VanityDresser.Log.LogDebug(_successDebug(nameof(Slots.Shield), vanityData.Shield));
+            }
+            else
+            {
+                VanityDresser.Log.LogDebug(_failureDebug(nameof(Slots.Shield), vanityData.Shield));
+            }
+        }
+        else
+        {
+            Player._mainPlayer._pEquipment._equips[nameof(Slots.Shield)]._vanityEquip = null;
+            VanityDresser.Log.LogDebug(_successDebug(nameof(Slots.Shield), vanityData.Shield));
+        }
+        
+        //Apply dye
+        var dye = (ScriptableArmorDye)(GameManager._current.Locate_Item(vanityData.Dye));
+        if (dye)
+        {
+            VanityDresser.Log.LogDebug($"Applying {dye._itemName}...");
+            //Applies the dye
+            dye.Use_Consumable(Player._mainPlayer._statusEntity);
+            //Syncs usage as client
+            Player._mainPlayer._pInventory.Cmd_UseConsumable(new ItemData{_itemName = vanityData.Dye});
+        }
+        
+        //Apply HB dye slots
+        if (VanityDresser.HomebreweryPresent)
+        {
+            VanityDresser.Log.LogDebug("Applying HB dye slots...");
+            ApplyHomebreweryDyeInfo(vanityData);
+        }
+        
+        //This updates the inventory icons if you were looking at them
+        //Not needed if the inventory isn't open but also not harmful either
+        VanityDresser.Log.LogDebug("Refreshing inventory icons...");
+        TabMenu._current._itemCell.Refresh_EquipCells();
+        //Performs the most important part:  S P A R K L E S
+        VanityDresser.Log.LogDebug("Creating sparkles...");
+        Player._mainPlayer._pEquipment._pVisual.Cmd_VanitySparkleEffect();
+        //Syncs the changed vanity struct with other players
+        VanityDresser.Log.LogDebug("Syncing vanity struct...");
+        Player._mainPlayer._pEquipment.Init_SendVanityStruct();
+        
+        VanityDresser.Log.LogDebug("UpdateVanity done!");
+    }
+
+    [MethodImpl(MethodImplOptions.NoInlining | MethodImplOptions.NoOptimization)]
+    private static void ApplyHomebreweryDyeInfo(VanityOutfit vanityData)
+    {
+        if (vanityData.HelmDye != null)
+        {
+            CharDisplayManager._local.SetSlotDye(FolderType.Helm, vanityData.HelmDye.DyeInfo);
+        }
+        if (vanityData.ChestDye != null)
+        {
+            CharDisplayManager._local.SetSlotDye(FolderType.Chestpiece, vanityData.ChestDye.DyeInfo);
+        }
+        if (vanityData.LeggingsDye != null)
+        {
+            CharDisplayManager._local.SetSlotDye(FolderType.Leggings, vanityData.LeggingsDye.DyeInfo);
+        }
+        if (vanityData.CapeDye != null)
+        {
+            CharDisplayManager._local.SetSlotDye(FolderType.Cape, vanityData.CapeDye.DyeInfo);
+        }
+        CT.AllDyesOut();
+    }
+}
