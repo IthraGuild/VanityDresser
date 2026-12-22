@@ -1,29 +1,33 @@
 # Vanity Dresser
-Create and manage vanity outfits.\
-Pre-release build.
+#### Create and manage vanity outfits.
 
 ---
 ## Notable Behavior
 <details open><summary></summary>
 
+#### General
 - Once an outfit is saved, the respective items are no longer required to load said outfit. Not even Illusion Stones!
 
+#### Naming
 - Names can contain any character you can enter into the chat box. Of note, double quotations (`""`) are used by CommandLib to group contents into a single argument (otherwise whitespace separated), so you can't pass them into an argument.
 
 - Outfits within the same wardrobe cannot share a name. Commands will fail if you try to do so. Wardrobes are like folders for your outfits.
 
-- By default, current dyes (including HB slot dyes, if available) are saved to the outfit. This behavior can be overriden with optional arguments `"optional:saveDye(bitFlag)"` (`0` - `1`) and `"optional:saveHBDye(bitField)"` (`0000` - `1111`) on commands that support them.
+#### Optional Arguments
+- Current dyes (including HB slot dyes, if available) are saved to the outfit. This behavior can be overriden with optional arguments `"optional:saveDye(bitFlag)"` (`0` - `1`) and `"optional:saveHBDye(hbitField)"` (`0000` - `1111`) on commands that support them.
 
 - When `"optional:wardrobe"` is not provided to a command, `Default Wardrobe` from the settings is implicitly provided instead.
 
 - When `"optional:saveDye(bitFlag)"` is not provided to a command, `1` is implicitly provided.
 
-- When `"optional:saveHBDye(bitField)"` is not provided to a command, its xbits are implicitly set to `0000`, which defaults to the already present dye. Each xbit corresponds to a different HB slot dye: (left-to-right) Helm, Chest, Leggings, Cape. This order can be changed with `Homebrewery Dye Bit Field Order` in the settings. Xbits support values of `1`, `0`, and `x`/`X`.
+- When `"optional:saveHBDye(hbitField)"` is not provided to a command, its hbits are implicitly set to `0000`, which defaults to the already present dye. Each hbit corresponds to a different HB slot dye: (left-to-right) Helm, Chest, Leggings, Cape. This order can be changed with `Homebrewery Dye HBit Field Order` in the settings. HBits support values of `1`, `0`, and `x`/`X`.
 
+#### Defaults
 - By default, `Default Wardrobe` is overriden to be your current character's slot number, effectively creating character specific wardrobes. All wardrobes are accessible to all characters via `"optional:wardrobe"` arguments, except when `Always Use Default Wardrobe` is enabled in the settings.
 
 - By default, empty vanity slots will not be loaded (leaves slot unchanged), while hidden vanity slots will clear their respective slot on load (removes the illusion). `Invert Empty/Hidden Slot Behavior` in the settings changes this behavior. Note: The slot *behavior* is saved to outfits, *not* empty/hidden state; the toggle only affects how outfits are saved, not how they're loaded.
 
+#### Text Coloration
 - Chat messages are in yellow, with cyan highlighting for key information, and red for errors. Additional information is logged to the BepInEx console.
 
 - By default, outfit and wardrobe names are displayed in cyan. This can be changed with `Color of Outfit Names` and `Color of Wardrobe Names` in the settings.
@@ -33,78 +37,87 @@ Pre-release build.
 ## Chat Commands
 <details><summary></summary>
 
-- `/vd` - `/vanitydresser`\
-  Root command.
+### Root Command 
+- `/vd` - `/vanitydresser`
 
-- `/vd save "outfit" "optional:wardrobe" "optional:saveDye(bitFlag)" "optional:saveHBDye(bitField)"`\
-  Saves your current vanity slots and dye as "outfit" in "wardrobe". Will create "wardrobe" automatically. "saveDye" can be `1` or `0`, to save your current dye or not. "saveHBDye" is 4 xbits, each corresponding to a different HB slot dye: (left-to-right) Helm, Chest, Leggings, Cape. Xbits can be `1`, `0`, or `x`/`X`, to save the slot's current dye, not, or to undye. "wardrobe" must be specified for "saveDye" and "saveHBDye" to become accessible.\
-  Aliases: `sav`, `register`, `tag`, `add`.
+#### Saving
+- `/vd save "outfit" "optional:wardrobe" "optional:saveDye(bitFlag)" "optional:saveHBDye(hbitField)"`\
+  Saves your current vanity slots and dye as "outfit" in "wardrobe". Will create "wardrobe" automatically. "saveDye" can be `1` or `0`, to save your current dye or not. "saveHBDye" is 4 hbits, each corresponding to a different HB slot dye: (left-to-right) Helm, Chest, Leggings, Cape. HBits can be `1`, `0`, or `x`/`X`, to save the slot's current dye, not, or to undye. "wardrobe" must be specified for "saveDye" and "saveHBDye" to become accessible.\
+  ***Aliases:*** `sav`, `register`, `tag`, `add`.
 
-- `/vd update "outfit" "optional:wardrobe" "optional:saveDye(bitFlag)" "optional:saveHBDye(bitField)"`\
-  Saves your current vanity slots and dye to an existing outfit, overwriting its current contents.\
-  Aliases: `upd`, `overwrite`, `rewrite`, `redo`.
-
+#### Loading
 - `/vd load "outfit" "optional:wardrobe"`\
   Applies a saved outfit to your vanity slots and dye, items not required. Performs nearest match for both "outfit" and "wardrobe" when either is 3 characters or longer, respectively.\
-  Aliases: `lod`, `equip`, `wear`, `use`.
+  ***Aliases:*** `lod`, `equip`, `wear`, `use`.
 
+#### Deleting
 - `/vd delete "outfit" "optional:wardrobe"`\
   Removes the named outfit from save data.\
-  Aliases: `del`, `remove`, `burn`.
+  ***Aliases:*** `del`, `remove`, `burn`.
+
+#### Modifying
+- `/vd update "outfit" "optional:wardrobe" "optional:saveDye(bitFlag)" "optional:saveHBDye(hbitField)"`\
+  Saves your current vanity slots and dye to an existing outfit, overwriting its current contents.\
+  ***Aliases:*** `upd`, `overwrite`, `rewrite`, `redo`.
 
 - `/vd rename "outfitFrom" "optional:wardrobeFrom" "outfitTo" "optional:wardrobeTo"`\
   Renames "outfitFrom" to "outfitTo". For 3 arguments: "outfitFrom" in "wardrobeFrom" is renamed to "outfitTo". For 4 arguments: "outfitFrom" in "wardrobeFrom" is renamed to "outfitTo" and moved to "wardrobeTo".\
-  Aliases: `rnm`, `move`.
+  ***Aliases:*** `rnm`, `move`.
 
 - `/vd renameWardrobe "wardrobeFrom" "wardrobeTo"`\
   Renames "wardrobeFrom" to "wardrobeTo". If "wardrobeTo" exists, "wardrobeFrom" is merged into "wardrobeTo" and "wardrobeTo"'s name is updated.\
-  Aliases: `rnw`, `renameWdr`, `migrate`, `merge`.
+  ***Aliases:*** `rnw`, `renameWdr`, `migrate`, `merge`.
 
+#### Browsing
 - `/vd list "optional:wardrobe"`\
   Lists all saved outfits within a given wardrobe, comma separated. Performs nearest match when "wardrobe" is 3 characters or longer.\
-  Aliases: `lst`, `browse`.
+  ***Aliases:*** `lst`, `browse`.
 
 - `/vd listall`\
   Lists all saved outfits by wardrobe, as if you called `/vd list` for every wardrobe.\
-  Aliases: `lsa`, `browseAll`
+  ***Aliases:*** `lsa`, `browseAll`.
 
 - `/vd listwardrobe`\
   Lists all wardrobes in save data, comma separated.\
-  Aliases: `lsw`, `listWdr`, `listWardrobes`, `browseWdr`, `browseWardrobe`, `browseWardrobes`
+  ***Aliases:*** `lsw`, `listWdr`, `listWardrobes`, `browseWdr`, `browseWardrobe`, `browseWardrobes`.
 
+#### Refreshing
 - `/vd reload`\
   Reloads outfits from the JSON file used to save data. Only useful if you want to manually edit the data. Will fall back to already cached data if a parsing error occurs.\
-  Aliases: `rld`, `initialize`, `init`, `refresh`
+  ***Aliases:*** `rld`, `initialize`, `init`, `refresh`.
 </details>
 
 ---
 ## EasySettings
 <details><summary></summary>
 
-- `Default Wardrobe` (TextField)\
+#### Default Wardrobe
+- `Default Wardrobe` *(TextField)*\
   When `"optional:wardrobe"` is not provided to a chat command, this string is used instead.
 
-- `Override Default with Character...` (Dropdown)\
+- `Override Default with Character...` *(Dropdown)*\
   Overrides `Default Wardrobe` to be certain data from your current character, effectively creating character specific wardrobes.\
-  Options: `None` (disable override), `Slot`, `Name`.
+  ***Options:*** `None` *(disable override)*, `Slot`, `Name`.
 
-- `Always Use Default Wardrobe` (Toggle)\
+- `Always Use Default Wardrobe` *(Toggle)*\
   Removes `"optional:wardrobe"` from all commands, forcing the use of `Default Wardrobe`.
 
-- `Toggle Wardrobe First Syntax` (Toggle)\
+#### Behavior Options
+- `Toggle Wardrobe First Syntax` *(Toggle)*\
   Switches around the chat command syntax from `"outfit" "optional:wardrobe"` to `"optional:wardrobe" "outfit"` while enabled. This setting is hidden while `Always Use Default Wardrobe` is active.
 
-- `Invert Empty/Hidden Slot Behavior` (Toggle)\
+- `Invert Empty/Hidden Slot Behavior` *(Toggle)*\
   Swaps the behavior of empty and hidden vanity slots when saving outfits. While enabled, empty slots will clear the slot on load while hidden slots will leave it as-is. Only affects how outfits are saved, not how they're loaded; this toggle has no effect on existing outfit behavior.
 
-- `Homebrewery Dye Bit Field Order` (Dropdown)\
-  Changes which slot each xbit corresponds to for `"optional:saveHBDye(bitField)"`. This setting is hidden when Homebrewery is not detected.\
-  Options: `HeCpChLg`, `HeChCpLg`, `HeChLgCp`\
-  (`He` = Helm, `Ch` = Chest, `Lg` = Leggings, `Cp` = Cape)
+- `Homebrewery Dye HBit Field Order` *(Dropdown)*\
+  Changes which slot each hbit corresponds to for `"optional:saveHBDye(hbitField)"`. This setting is hidden when Homebrewery is not detected.\
+  ***Options:*** `HeCpChLg`, `HeChCpLg`, `HeChLgCp`.\
+  *(`He` = Helm, `Ch` = Chest, `Lg` = Leggings, `Cp` = Cape)*
 
-- `Color of Outfit Names` & `Color of Wardrobe Names` (Dropdown)\
+#### Accessibility / Customization
+- `Color of Outfit Names` & `Color of Wardrobe Names` *(Dropdown)*\
   Changes the color of outfit or wardrobe names in chat messages, respectively.\
-  Options: `Aquamarine`, `Black`, `Blue`, `Brown`, `Cyan`, `DarkBlue`, `Green`, `Grey`, `LightBlue`, `Lime`, `Magenta`, `Maroon`, `Navy`, `Olive`, `Orange`, `Pink`, `Purple`, `ReaperRed`, `Red`, `Redbrewery`, `RossoCorsa`, `SeaGreen`, `Silver`, `Teal`, `Turquoise`, `WeafyGreen`, `White`, `Yellow`.
+  ***Options:*** `Aquamarine`, `Black`, `Blue`, `Brown`, `Cyan`, `DarkBlue`, `Green`, `Grey`, `LightBlue`, `Lime`, `Magenta`, `Maroon`, `Navy`, `Olive`, `Orange`, `Pink`, `Purple`, `ReaperRed`, `Red`, `Redbrewery`, `RossoCorsa`, `SeaGreen`, `Silver`, `Teal`, `Turquoise`, `WeafyGreen`, `White`, `Yellow`.
 </details>
 
 ---
@@ -138,5 +151,6 @@ Pre-release build.
 - WeafyAnna for drawing the icon.
 - ZeinaKC for iterating on the ReadMe.
 - ZeinaKC for helping test dye synchronicity in multiplayer.
+- ZeinaKC for tips on markdown formatting.
 - NunyaBusiness for morale support.
 - Catman for plunging me down the hellhole known as async.

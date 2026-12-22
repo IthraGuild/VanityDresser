@@ -11,7 +11,7 @@
 
         <ThunderstorePackageName>Vanity_Dresser</ThunderstorePackageName>
         <ThunderstoreTeamName>Ithra</ThunderstoreTeamName>
-        <ThunderstorePackageDescription>Prototype for saving vanity outfits.</ThunderstorePackageDescription>
+        <ThunderstorePackageDescription>Create and manage vanity outfits.</ThunderstorePackageDescription>
         <ThunderstoreWebsite>https://github.com/IthraGuild/VanityDresser/tree/vanity_dresser</ThunderstoreWebsite>
     </PropertyGroup>
     <ItemGroup>

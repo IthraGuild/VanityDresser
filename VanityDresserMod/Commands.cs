@@ -58,15 +58,10 @@ internal class Commands
         CommandProvider.Root.RegisterAlias(CmdRootAlias, commandRoot);
         
         _saveCommand = commandRoot.RegisterCommand(CmdSave, 
-            "Saves your current vanity items to an outfit.", 
+            "Saves your current vanity items and dye to an outfit.", 
             PhraseCommandUsage(CmdSave, true), 
             SaveCommand);
         commandRoot.RegisterAlias(CmdSaveAlias, _saveCommand);
-        _updateCommand = commandRoot.RegisterCommand(CmdUpdate, 
-            "Updates an outfit with your current vanity items.", 
-            PhraseCommandUsage(CmdUpdate, true), 
-            UpdateCommand);
-        commandRoot.RegisterAlias(CmdUpdateAlias, _updateCommand);
         _loadCommand = commandRoot.RegisterCommand(CmdLoad,
             "Loads an outfit.",
             PhraseCommandUsage(CmdLoad),
@@ -77,6 +72,11 @@ internal class Commands
             PhraseCommandUsage(CmdDelete),
             DeleteCommand);
         commandRoot.RegisterAlias(CmdDeleteAlias, _deleteCommand);
+        _updateCommand = commandRoot.RegisterCommand(CmdUpdate, 
+            "Updates an outfit with your current vanity items and dye.", 
+            PhraseCommandUsage(CmdUpdate, true), 
+            UpdateCommand);
+        commandRoot.RegisterAlias(CmdUpdateAlias, _updateCommand);
         _renameCommand = commandRoot.RegisterCommand(CmdRename,
             "Renames an outfit. Can move between wardrobes.",
             PhraseRenameUsage,
@@ -133,29 +133,6 @@ internal class Commands
         return true;
     }
 
-    private bool UpdateCommand(Caller caller, string[] args)
-    {
-        if (!CheckArgsSaveUpdate(args, 
-                out var err, 
-                out var outfit, 
-                out var wardrobe, 
-                out var saveDye, 
-                out var saveHbDye))
-        {
-            Utils.NotifyCaller(caller, err ?? NullError(CmdUpdate));
-            return false;
-        }
-        
-        Utils.NotifyCaller(caller,
-            Data.Update(ref outfit, ref wardrobe, saveDye, saveHbDye)
-                ? $"{ClrTxt("Updated outfit ", ClrMsg)}{OrderOutfitWardrobe(outfit, wardrobe)}" +
-                  $"{ClrTxt(".", ClrMsg)}"
-                : $"{ClrTxt("Outfit ", ClrErr)}{OrderOutfitWardrobe(outfit, wardrobe)}" +
-                  $"{ClrTxt(" not found in wardrobe.", ClrErr)}");
-
-        return true;
-    }
-
     private bool LoadCommand(Caller caller, string[] args)
     {
         if (!CheckArgsLoadDelete(args, out var err, out var outfit, out var wardrobe))
@@ -192,6 +169,29 @@ internal class Commands
         return true;
     }
     
+    private bool UpdateCommand(Caller caller, string[] args)
+    {
+        if (!CheckArgsSaveUpdate(args, 
+                out var err, 
+                out var outfit, 
+                out var wardrobe, 
+                out var saveDye, 
+                out var saveHbDye))
+        {
+            Utils.NotifyCaller(caller, err ?? NullError(CmdUpdate));
+            return false;
+        }
+        
+        Utils.NotifyCaller(caller,
+            Data.Update(ref outfit, ref wardrobe, saveDye, saveHbDye)
+                ? $"{ClrTxt("Updated outfit ", ClrMsg)}{OrderOutfitWardrobe(outfit, wardrobe)}" +
+                  $"{ClrTxt(".", ClrMsg)}"
+                : $"{ClrTxt("Outfit ", ClrErr)}{OrderOutfitWardrobe(outfit, wardrobe)}" +
+                  $"{ClrTxt(" not found in wardrobe.", ClrErr)}");
+
+        return true;
+    }
+
     private bool RenameCommand(Caller caller, string[] args)
     {
         string oldOutfit;

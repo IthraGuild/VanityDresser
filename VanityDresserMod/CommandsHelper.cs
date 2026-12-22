@@ -12,12 +12,6 @@ internal static class CommandsHelper
         "register", 
         "tag",
         "add"];
-    internal const string CmdUpdate = "update";
-    internal static readonly string[] CmdUpdateAlias =
-        ["upd",
-        "overwrite", 
-        "rewrite", 
-        "redo"];
     internal const string CmdLoad = "load";
     internal static readonly string[] CmdLoadAlias = 
         ["lod", 
@@ -29,6 +23,12 @@ internal static class CommandsHelper
         ["del", 
         "remove", 
         "burn"];
+    internal const string CmdUpdate = "update";
+    internal static readonly string[] CmdUpdateAlias =
+        ["upd",
+        "overwrite", 
+        "rewrite", 
+        "redo"];
     internal const string CmdRename = "rename";
     internal static readonly string[] CmdRenameAlias =
         ["rnm",
@@ -126,7 +126,7 @@ internal static class CommandsHelper
     internal const string TermOptionalWardrobe = "\"optional:wardrobe\"";
     internal const string TermOutfit = "\"outfit\"";
     private const string TermOptionalBitFlag = "\"optional:saveDye(bitFlag)\"";
-    internal const string TermOptionalBitField = "\"optional:saveHBDye(bitField)\"";
+    internal const string TermOptionalHBitField = "\"optional:saveHBDye(hbitField)\"";
 
     private static string PhraseOptionalFlags(string? bitFlag, string? bitField) => 
         $"{(bitFlag != null ? $" {bitFlag}" : string.Empty)}{(bitField != null ? $" {bitField}" : string.Empty)}";
@@ -147,7 +147,7 @@ internal static class CommandsHelper
             TermOptionalWardrobe, 
             TermOptionalBitFlag, 
             VanityDresser.HomebreweryPresent 
-                ? TermOptionalBitField 
+                ? TermOptionalHBitField 
                 : null) 
             : PhraseOptionalTerms())}";
     
@@ -235,7 +235,7 @@ internal static class CommandsHelper
         var leggingsIndex = 2;
         var capeIndex = 3;
 
-        switch (VanityDresser.HbDyeBitFieldOrder.Value)
+        switch (VanityDresser.HbDyeHBitFieldOrder.Value)
         {
             case HbBitOrder.HeChLgCp:
                 helmIndex = 0;

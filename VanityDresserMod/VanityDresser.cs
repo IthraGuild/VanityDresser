@@ -26,48 +26,48 @@ public class VanityDresser : BaseUnityPlugin
     internal static ConfigEntry<Colors> OutfitColor = null!;
     internal static ConfigEntry<Colors> WardrobeColor = null!;
     private static ConfigEntry<string> _homebreweryVersion = null!;
-    internal static ConfigEntry<HbBitOrder> HbDyeBitFieldOrder = null!;
+    internal static ConfigEntry<HbBitOrder> HbDyeHBitFieldOrder = null!;
     internal static ConfigEntry<Formatting> JsonFormatting = null!;
     
     internal static bool HomebreweryPresent;
     
     private readonly Commands _command = new();
     private GameObject _toggleSyntax = null!;
-    private GameObject _hbBitField = null!;
+    private GameObject _hbHBitField = null!;
     
     public VanityDresser()
     {
         Log = Logger;
         
-        WardrobeFirst = Config.Bind("Wardrobe", 
+        DefaultWardrobe = Config.Bind("DefaultWardrobe",
+            "DefaultWardrobe",
+            "ATLYSS",
+            $"When {CommandsHelper.TermOptionalWardrobe} is omitted from a command, this wardrobe is used.");
+        DefaultWardrobeOverride = Config.Bind("DefaultWardrobe",
+            "DefaultWardrobeOverride",
+            DefaultWardrobeOverrides.Slot,
+            $"Overrides {DefaultWardrobe.Definition.Key} to use the specified data from the current " +
+            $"character instead. i.e. {DefaultWardrobeOverrides.Slot} uses the current character's slot number.");
+        AlwaysUseDefault = Config.Bind("DefaultWardrobe",
+            "AlwaysUseDefault",
+            false,
+            $"When enabled, disables {CommandsHelper.TermOptionalWardrobe} arguments, forcing " +
+            $"{DefaultWardrobe.Definition.Key} to be used.");
+        WardrobeFirst = Config.Bind("BehaviorOptions", 
             "WardrobeFirst", 
             false, 
             $"When enabled, commands which support an optional wardrobe interpret the argument order as " +
             $"{CommandsHelper.TermOptionalWardrobe} {CommandsHelper.TermOutfit} instead of " +
             $"{CommandsHelper.TermOutfit} {CommandsHelper.TermOptionalWardrobe}.");
-        DefaultWardrobe = Config.Bind("Wardrobe",
-            "DefaultWardrobe",
-            "ATLYSS",
-            $"When {CommandsHelper.TermOptionalWardrobe} is omitted from a command, this wardrobe is used.");
-        AlwaysUseDefault = Config.Bind("Wardrobe",
-            "AlwaysUseDefault",
-            false,
-            $"When enabled, disables {CommandsHelper.TermOptionalWardrobe} arguments, forcing " +
-            $"{DefaultWardrobe.Definition.Key} to be used.");
-        DefaultWardrobeOverride = Config.Bind("Wardrobe",
-            "DefaultWardrobeOverride",
-            DefaultWardrobeOverrides.Slot,
-            $"Overrides {DefaultWardrobe.Definition.Key} to use the specified data from the current " +
-            $"character instead. i.e. {DefaultWardrobeOverrides.Slot} uses the current character's slot number.");
-        InvertEmptyHidden = Config.Bind("Outfit",
+        InvertEmptyHidden = Config.Bind("BehaviorOptions",
             "InvertEmptyHidden",
             false,
             $"When enabled, swaps the behavior of empty and hidden vanity slots when saving. " +
             $"Empty will mean clear while hidden will mean no change.");
-        HbDyeBitFieldOrder = Config.Bind("Outfit",
-            "HBDyeBitFieldOrder",
+        HbDyeHBitFieldOrder = Config.Bind("BehaviorOptions",
+            "HBDyeHBitFieldOrder",
             HbBitOrder.HeChLgCp,
-            $"Determines the bit order of {CommandsHelper.TermOptionalBitField}, left-to-right.");
+            $"Determines the hbit order of {CommandsHelper.TermOptionalHBitField}, left-to-right.");
         OutfitColor = Config.Bind("Accessibility",
             "OutfitColor",
             Colors.Cyan,
@@ -165,7 +165,7 @@ public class VanityDresser : BaseUnityPlugin
     private void HideEasySetting()
     {
         _toggleSyntax.SetActive(!AlwaysUseDefault.Value);
-        _hbBitField.SetActive(HomebreweryPresent);
+        _hbHBitField.SetActive(HomebreweryPresent);
     }
 
     [MethodImpl(MethodImplOptions.NoInlining | MethodImplOptions.NoOptimization)]
@@ -182,8 +182,8 @@ public class VanityDresser : BaseUnityPlugin
                 tab.AddToggle("Always Use Default Wardrobe", AlwaysUseDefault);
                 _toggleSyntax = tab.AddToggle("Toggle Wardrobe First Syntax", WardrobeFirst).Root.gameObject;
                 tab.AddToggle("Invert Empty/Hidden Slot Behavior", InvertEmptyHidden);
-                _hbBitField = 
-                    tab.AddDropdown("Homebrewery Dye Bit Field Order", HbDyeBitFieldOrder).Root.gameObject;
+                _hbHBitField = 
+                    tab.AddDropdown("Homebrewery Dye HBit Field Order", HbDyeHBitFieldOrder).Root.gameObject;
                 tab.AddDropdown("Color of Wardrobe Names", WardrobeColor);
                 tab.AddDropdown("Color of Outfit Names", OutfitColor);
                 HideEasySetting();

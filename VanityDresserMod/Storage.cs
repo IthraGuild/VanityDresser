@@ -213,41 +213,6 @@ internal class Storage
         return true;
     }
 
-    internal bool Update(ref string outfit, 
-        ref string? wardrobe, 
-        bool saveDye = true, 
-        HomebrewerySlotDyeState? saveHbDye = null)
-    {
-        var wardrobeIsNull = wardrobe is null;
-        wardrobe ??= GetDefaultWardrobe;
-
-        if (!_outfitDict.ContainsKey(wardrobe) || !_outfitDict[wardrobe].ContainsKey(outfit))
-        {
-            if (_outfitDict.ContainsKey(wardrobe))
-            {
-                wardrobe = _outfitNameDict[wardrobe].Key;
-            }
-            VanityDresser.Log.LogInfo($"{wardrobe} :: {outfit} not found in cache, aborting update.");
-            if (wardrobeIsNull)
-            {
-                wardrobe = null;
-            }
-            return false;
-        }
-
-        _outfitDict[wardrobe][outfit] = new VanityOutfit(Player._mainPlayer._pEquipment._vanitySyncStruct,
-            Player._mainPlayer._pVisual._playerAppearanceStruct,
-            saveDye,
-            saveHbDye);
-        outfit = _outfitNameDict[wardrobe].Value[outfit];
-        VanityDresser.Log.LogInfo($"{_outfitNameDict[wardrobe].Key} :: {outfit} updated in cache.");
-
-        SaveFile();
-
-        wardrobe = wardrobeIsNull ? null : _outfitNameDict[wardrobe].Key;
-        return true;
-    }
-
     internal bool Load(ref string outfit, ref string? wardrobe)
     {
         var wardrobeIsNull = wardrobe is null;
@@ -314,6 +279,41 @@ internal class Storage
         return true;
     }
     
+    internal bool Update(ref string outfit, 
+        ref string? wardrobe, 
+        bool saveDye = true, 
+        HomebrewerySlotDyeState? saveHbDye = null)
+    {
+        var wardrobeIsNull = wardrobe is null;
+        wardrobe ??= GetDefaultWardrobe;
+
+        if (!_outfitDict.ContainsKey(wardrobe) || !_outfitDict[wardrobe].ContainsKey(outfit))
+        {
+            if (_outfitDict.ContainsKey(wardrobe))
+            {
+                wardrobe = _outfitNameDict[wardrobe].Key;
+            }
+            VanityDresser.Log.LogInfo($"{wardrobe} :: {outfit} not found in cache, aborting update.");
+            if (wardrobeIsNull)
+            {
+                wardrobe = null;
+            }
+            return false;
+        }
+
+        _outfitDict[wardrobe][outfit] = new VanityOutfit(Player._mainPlayer._pEquipment._vanitySyncStruct,
+            Player._mainPlayer._pVisual._playerAppearanceStruct,
+            saveDye,
+            saveHbDye);
+        outfit = _outfitNameDict[wardrobe].Value[outfit];
+        VanityDresser.Log.LogInfo($"{_outfitNameDict[wardrobe].Key} :: {outfit} updated in cache.");
+
+        SaveFile();
+
+        wardrobe = wardrobeIsNull ? null : _outfitNameDict[wardrobe].Key;
+        return true;
+    }
+
     internal int RenameOutfit(ref string oldOutfit, 
         ref string? oldWardrobe, 
         ref string newOutfit, 

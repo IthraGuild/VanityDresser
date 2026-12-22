@@ -1,6 +1,18 @@
 # Changelog
 
-<details open><summary><b>Prototype</b></summary>
+## 1.0.0
+
+- Initial Thunderstore release.
+
+<details><summary><b>Prototype</b></summary>
+
+## 0.6.2
+
+### Quality of Life
+- Prettified ReadMe with help from ZeinaKC.
+- Made terminology consistent throughout code and ReadMe.
+### Config
+- Renamed and resorted categories to match ReadMe and EasySettings sorting.
 
 ## 0.6.1
 
@@ -10,10 +22,10 @@
 ### EasySettings
 - Settings have been reordered. Default wardrobe related settings are at the top, followed by behavior altering, then cosmetic.
 - `Toggle Wardrobe First Syntax` is now hidden while `Always Use Default Wardrobe` is enabled. Updates on Apply.
-- Added `Homebrewery Dye Bit Field Order` dropdown. Lets you decide which bit corresponds to which gear slot.
+- Added `Homebrewery Dye HBit Field Order` dropdown. Lets you decide which bit corresponds to which gear slot.
 - Added more colors (Aquamarine, Pink, ReaperRed, Redbrewery, RossoCorsa, SeaGreen, Turquoise, WeafyGreen) to `Color of Outfit Names` and `Color of Wardrobe Names`.
 ### Commands
-- Bit field argument for HB dye slots now accepts `x`/`X` in addition to `1` and `0`. `x`/`X` means to undye the slot on load.
+- HBit field argument for HB dye slots now accepts `x`/`X` in addition to `1` and `0`. `x`/`X` means to undye the slot on load.
 ### Config
 - Added `JsonFormatting` setting. Can reduce file size at the cost of readability.
 
