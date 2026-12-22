@@ -4,6 +4,8 @@ using BepInEx.Bootstrap;
 using BepInEx.Configuration;
 using BepInEx.Logging;
 using Nessie.ATLYSS.EasySettings;
+using Newtonsoft.Json;
+using UnityEngine;
 
 namespace VanityDresser;
 
@@ -24,10 +26,14 @@ public class VanityDresser : BaseUnityPlugin
     internal static ConfigEntry<Colors> OutfitColor = null!;
     internal static ConfigEntry<Colors> WardrobeColor = null!;
     private static ConfigEntry<string> _homebreweryVersion = null!;
+    internal static ConfigEntry<HbBitOrder> HbDyeBitFieldOrder = null!;
+    internal static ConfigEntry<Formatting> JsonFormatting = null!;
     
     internal static bool HomebreweryPresent;
     
     private readonly Commands _command = new();
+    private GameObject _toggleSyntax = null!;
+    private GameObject _hbBitField = null!;
     
     public VanityDresser()
     {
@@ -58,6 +64,10 @@ public class VanityDresser : BaseUnityPlugin
             false,
             $"When enabled, swaps the behavior of empty and hidden vanity slots when saving. " +
             $"Empty will mean clear while hidden will mean no change.");
+        HbDyeBitFieldOrder = Config.Bind("Outfit",
+            "HBDyeBitFieldOrder",
+            HbBitOrder.HeChLgCp,
+            $"Determines the bit order of {CommandsHelper.TermOptionalBitField}, left-to-right.");
         OutfitColor = Config.Bind("Accessibility",
             "OutfitColor",
             Colors.Cyan,
@@ -70,8 +80,13 @@ public class VanityDresser : BaseUnityPlugin
             "HomebreweryVersion", 
             "4.7.42", 
             "Record of last Homebrewery version booted with. Used to quietly fix data for HB updates.");
+        JsonFormatting = Config.Bind("Misc", 
+            "JsonFormatting", 
+            Formatting.Indented, 
+            "Determines the formatting of the save data file. " +
+            "Omitting formatting reduces file size at the cost of human readability.");
         
-        UnityEngine.Debug.Log($"{ModInfo.NAME} constructed!");
+        Debug.Log($"{ModInfo.NAME} constructed!");
     }
 
     private void Awake()
@@ -132,6 +147,7 @@ public class VanityDresser : BaseUnityPlugin
         Log.LogInfo("Done!");
     }
 
+    //These attributes are needed if calling code from another .dll that might not be present
     [MethodImpl(MethodImplOptions.NoInlining | MethodImplOptions.NoOptimization)]
     private void RegisterCommandLibCommands()
     {
@@ -146,6 +162,12 @@ public class VanityDresser : BaseUnityPlugin
         }
     }
 
+    private void HideEasySetting()
+    {
+        _toggleSyntax.SetActive(!AlwaysUseDefault.Value);
+        _hbBitField.SetActive(HomebreweryPresent);
+    }
+
     [MethodImpl(MethodImplOptions.NoInlining | MethodImplOptions.NoOptimization)]
     private void RegisterEasySettings()
     {
@@ -155,18 +177,22 @@ public class VanityDresser : BaseUnityPlugin
             {
                 var tab = Settings.ModTab;
                 tab.AddHeader(ModInfo.GUID);
-                tab.AddToggle("Toggle Wardrobe First Syntax", WardrobeFirst);
                 tab.AddTextField("Default Wardrobe", DefaultWardrobe, "Wardrobe...");
-                tab.AddToggle("Always Use Default Wardrobe", AlwaysUseDefault);
                 tab.AddDropdown("Override Default with Character...", DefaultWardrobeOverride);
+                tab.AddToggle("Always Use Default Wardrobe", AlwaysUseDefault);
+                _toggleSyntax = tab.AddToggle("Toggle Wardrobe First Syntax", WardrobeFirst).Root.gameObject;
                 tab.AddToggle("Invert Empty/Hidden Slot Behavior", InvertEmptyHidden);
-                tab.AddDropdown("Color of Outfit Names", OutfitColor);
+                _hbBitField = 
+                    tab.AddDropdown("Homebrewery Dye Bit Field Order", HbDyeBitFieldOrder).Root.gameObject;
                 tab.AddDropdown("Color of Wardrobe Names", WardrobeColor);
+                tab.AddDropdown("Color of Outfit Names", OutfitColor);
+                HideEasySetting();
             });
             Settings.OnApplySettings.AddListener(() =>
             {
                 Config.Save();
                 _command.UpdateHelpText();
+                HideEasySetting();
             });
         }
         catch (Exception e)

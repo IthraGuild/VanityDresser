@@ -19,6 +19,7 @@ internal enum DefaultWardrobeOverrides
 
 internal enum Colors
 {
+    Aquamarine,
     Black,
     Blue,
     Brown,
@@ -33,10 +34,31 @@ internal enum Colors
     Navy,
     Olive,
     Orange,
+    Pink,
     Purple,
+    ReaperRed,
     Red,
+    Redbrewery,
+    RossoCorsa,
+    SeaGreen,
     Silver,
     Teal,
+    Turquoise,
+    WeafyGreen,
     White,
     Yellow
+}
+
+internal enum HbDye
+{
+    NoDye,
+    Dye,
+    UnDye
+}
+
+internal enum HbBitOrder
+{
+    HeCpChLg,
+    HeChCpLg,
+    HeChLgCp
 }

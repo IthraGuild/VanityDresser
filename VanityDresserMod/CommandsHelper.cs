@@ -66,6 +66,7 @@ internal static class CommandsHelper
     
     private static string ColorCode(Colors clr) => clr switch
     {
+        Colors.Aquamarine => "7fd",
         Colors.Black => "000",
         Colors.Blue => "00f",
         Colors.Brown => "a22",
@@ -80,10 +81,17 @@ internal static class CommandsHelper
         Colors.Navy => "008",
         Colors.Olive => "880",
         Colors.Orange => "fa0",
+        Colors.Pink => "fcc",
         Colors.Purple => "808",
+        Colors.ReaperRed => "b15",
         Colors.Red => "f00",
+        Colors.Redbrewery => "d40",
+        Colors.RossoCorsa => "e4002b", //Catman's favorite color, unshortened as a treat
+        Colors.SeaGreen => "285",
         Colors.Silver => "ccc",
         Colors.Teal => "088",
+        Colors.Turquoise => "4ed",
+        Colors.WeafyGreen => "7b8",
         Colors.White => "fff",
         Colors.Yellow => "ff0",
         _ => "fff"
@@ -118,7 +126,7 @@ internal static class CommandsHelper
     internal const string TermOptionalWardrobe = "\"optional:wardrobe\"";
     internal const string TermOutfit = "\"outfit\"";
     private const string TermOptionalBitFlag = "\"optional:saveDye(bitFlag)\"";
-    private const string TermOptionalBitField = "\"optional:saveHBDye(bitField)\"";
+    internal const string TermOptionalBitField = "\"optional:saveHBDye(bitField)\"";
 
     private static string PhraseOptionalFlags(string? bitFlag, string? bitField) => 
         $"{(bitFlag != null ? $" {bitFlag}" : string.Empty)}{(bitField != null ? $" {bitField}" : string.Empty)}";
@@ -179,7 +187,7 @@ internal static class CommandsHelper
         $"{ClrTxt(" command. Notify the author!", ClrErr)}";
 
     //Helpers for parsing bit fields
-    
+
     private static bool ParseBit(char text, out bool bit)
     {
         switch (text)
@@ -197,72 +205,76 @@ internal static class CommandsHelper
         return true;
     }
     
-    private static bool ParseHbFlags(string text, out Slots? flag)
+    private static bool ParseBit(char text, out HbDye bit)
     {
-        flag = 0;
-        if (text.Length != 4)
+        switch (text)
         {
-            flag = null;
-            return false;
+            case '0':
+                bit = HbDye.NoDye;
+                break;
+            case '1':
+                bit = HbDye.Dye;
+                break;
+            case 'X':
+            case 'x':
+                bit = HbDye.UnDye;
+                break;
+            default:
+                bit = HbDye.NoDye;
+                return false;
         }
-
-        if (ParseBit(text[0], out var bit))
-        {
-            if(bit)
-            {
-                flag |= Slots.Helm;
-            }
-        }
-        else
-        {
-            flag = null;
-            return false;
-        }
-        if (ParseBit(text[1], out bit))
-        {
-            if(bit)
-            {
-                flag |= Slots.Cape;
-            }
-        }
-        else
-        {
-            flag = null;
-            return false;
-        }
-        if (ParseBit(text[2], out bit))
-        {
-            if(bit)
-            {
-                flag |= Slots.Chest;
-            }
-        }
-        else
-        {
-            flag = null;
-            return false;
-        }
-        if (ParseBit(text[3], out bit))
-        {
-            if(bit)
-            {
-                flag |= Slots.Leggings;
-            }
-        }
-        else
-        {
-            flag = null;
-            return false;
-        }
-
         return true;
+    }
+    
+    private static bool ParseHbFlags(string text, out HomebrewerySlotDyeState? flag)
+    {
+        flag = new HomebrewerySlotDyeState();
+
+        var helmIndex = 0;
+        var chestIndex = 1;
+        var leggingsIndex = 2;
+        var capeIndex = 3;
+
+        switch (VanityDresser.HbDyeBitFieldOrder.Value)
+        {
+            case HbBitOrder.HeChLgCp:
+                helmIndex = 0;
+                chestIndex = 1;
+                leggingsIndex = 2;
+                capeIndex = 3;
+                break;
+            case HbBitOrder.HeCpChLg:
+                helmIndex = 0;
+                capeIndex = 1;
+                chestIndex = 2;
+                leggingsIndex = 3;
+                break;
+            case HbBitOrder.HeChCpLg:
+                helmIndex = 0;
+                chestIndex = 1;
+                capeIndex = 2;
+                leggingsIndex = 3;
+                break;
+        }
+
+        if (text.Length == 4 
+            && ParseBit(text[helmIndex], out flag.Helm) 
+            && ParseBit(text[chestIndex], out flag.Chest) 
+            && ParseBit(text[leggingsIndex], out flag.Leggings)
+            && ParseBit(text[capeIndex], out flag.Cape))
+        {
+            return true;
+        }
+
+        flag = null;
+        return false;
     }
 
     private static bool CheckBitField(ref string? err, 
         ref bool foundDyeFlag, 
         ref bool foundHbFlags, 
         ref bool saveDye, 
-        ref Slots? saveHbDye,
+        ref HomebrewerySlotDyeState? saveHbDye,
         string arg)
     {
         if (!foundDyeFlag && arg.Length == 1)
@@ -305,7 +317,7 @@ internal static class CommandsHelper
         out string outfit, 
         out string? wardrobe, 
         out bool saveDye, 
-        out Slots? saveHbDye)
+        out HomebrewerySlotDyeState? saveHbDye)
     {
         var foundDyeFlag = false;
         var foundHbFlags = false;

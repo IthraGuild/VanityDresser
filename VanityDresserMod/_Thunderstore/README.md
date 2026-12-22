@@ -1,27 +1,10 @@
 # Vanity Dresser
 Create and manage vanity outfits.\
-Prototype build. Most planned features are present.
-
----
-## Dependencies
-<details><summary></summary>
-
-- [BepInEx](https://thunderstore.io/c/atlyss/p/BepInEx/BepInExPack/)\
-  Hard requirement. Allows modding.
-
-- [AtlyssCommandLib](https://thunderstore.io/c/atlyss/p/Soggy_Pancake/AtlyssCommandLib/)\
-  Hard requirement. Enables chat commands.
-
-- [EasySettings](https://thunderstore.io/c/atlyss/p/Nessie/EasySettings/v/1.2.1/)\
-  Soft requirement. Enables runtime modification of config settings through a menu.
-
-- [Homebrewery](https://thunderstore.io/c/atlyss/p/Catman232/Homebrewery/)\
-  Soft requirement. Enables saving/loading of HB's per slot dyes.
-</details>
+Pre-release build.
 
 ---
 ## Notable Behavior
-<details><summary></summary>
+<details open><summary></summary>
 
 - Once an outfit is saved, the respective items are no longer required to load said outfit. Not even Illusion Stones!
 
@@ -33,9 +16,9 @@ Prototype build. Most planned features are present.
 
 - When `"optional:wardrobe"` is not provided to a command, `Default Wardrobe` from the settings is implicitly provided instead.
 
-- When `"optional:saveDye(bitFlag)"` is not provided to a command, `1` (true) is implicitly provided.
+- When `"optional:saveDye(bitFlag)"` is not provided to a command, `1` is implicitly provided.
 
-- When `"optional:saveHBDye(bitField)"` is not provided to a command, its bits are implicitly set to match `"optional:saveDye(bitFlag)"` (`1111` or `0000`). Each bit corresponds to a different HB slot dye: (left-to-right) Helm, Cape, Chest, Leggings.
+- When `"optional:saveHBDye(bitField)"` is not provided to a command, its xbits are implicitly set to `0000`, which defaults to the already present dye. Each xbit corresponds to a different HB slot dye: (left-to-right) Helm, Chest, Leggings, Cape. This order can be changed with `Homebrewery Dye Bit Field Order` in the settings. Xbits support values of `1`, `0`, and `x`/`X`.
 
 - By default, `Default Wardrobe` is overriden to be your current character's slot number, effectively creating character specific wardrobes. All wardrobes are accessible to all characters via `"optional:wardrobe"` arguments, except when `Always Use Default Wardrobe` is enabled in the settings.
 
@@ -54,7 +37,7 @@ Prototype build. Most planned features are present.
   Root command.
 
 - `/vd save "outfit" "optional:wardrobe" "optional:saveDye(bitFlag)" "optional:saveHBDye(bitField)"`\
-  Saves your current vanity slots and dye as "outfit" in "wardrobe". Will create "wardrobe" automatically. "saveDye" can be `1` or `0`, to save your current dye or not. "saveHBDye" is 4 bits, each corresponding to a different HB slot dye: (left-to-right) Helm, Cape, Chest, Leggings. "wardrobe" must be specified for "saveDye" and "saveHBDye" to become accessible.\
+  Saves your current vanity slots and dye as "outfit" in "wardrobe". Will create "wardrobe" automatically. "saveDye" can be `1` or `0`, to save your current dye or not. "saveHBDye" is 4 xbits, each corresponding to a different HB slot dye: (left-to-right) Helm, Chest, Leggings, Cape. Xbits can be `1`, `0`, or `x`/`X`, to save the slot's current dye, not, or to undye. "wardrobe" must be specified for "saveDye" and "saveHBDye" to become accessible.\
   Aliases: `sav`, `register`, `tag`, `add`.
 
 - `/vd update "outfit" "optional:wardrobe" "optional:saveDye(bitFlag)" "optional:saveHBDye(bitField)"`\
@@ -98,29 +81,30 @@ Prototype build. Most planned features are present.
 ## EasySettings
 <details><summary></summary>
 
-- `Toggle Wardrobe First Syntax` (Toggle)\
-  Switches around the chat command syntax from `"outfit" "optional:wardrobe"` to `"optional:wardrobe" "outfit"` while enabled.
-
 - `Default Wardrobe` (TextField)\
   When `"optional:wardrobe"` is not provided to a chat command, this string is used instead.
-
-- `Always Use Default Wardrobe` (Toggle)\
-  Removes `"optional:wardrobe"` from all commands, forcing the use of `Default Wardrobe`.
 
 - `Override Default with Character...` (Dropdown)\
   Overrides `Default Wardrobe` to be certain data from your current character, effectively creating character specific wardrobes.\
   Options: `None` (disable override), `Slot`, `Name`.
 
+- `Always Use Default Wardrobe` (Toggle)\
+  Removes `"optional:wardrobe"` from all commands, forcing the use of `Default Wardrobe`.
+
+- `Toggle Wardrobe First Syntax` (Toggle)\
+  Switches around the chat command syntax from `"outfit" "optional:wardrobe"` to `"optional:wardrobe" "outfit"` while enabled. This setting is hidden while `Always Use Default Wardrobe` is active.
+
 - `Invert Empty/Hidden Slot Behavior` (Toggle)\
   Swaps the behavior of empty and hidden vanity slots when saving outfits. While enabled, empty slots will clear the slot on load while hidden slots will leave it as-is. Only affects how outfits are saved, not how they're loaded; this toggle has no effect on existing outfit behavior.
 
-- `Color of Outfit Names` (Dropdown)\
-  Changes the color of outfit names in chat messages.\
-  Options: `Black`, `Blue`, `Brown`, `Cyan`, `DarkBlue`, `Green`, `Grey`, `LightBlue`, `Lime`, `Magenta`, `Maroon`, `Navy`, `Olive`, `Orange`, `Purple`, `Red`, `Silver`, `Teal`, `White`, `Yellow`.
+- `Homebrewery Dye Bit Field Order` (Dropdown)\
+  Changes which slot each xbit corresponds to for `"optional:saveHBDye(bitField)"`. This setting is hidden when Homebrewery is not detected.\
+  Options: `HeCpChLg`, `HeChCpLg`, `HeChLgCp`\
+  (`He` = Helm, `Ch` = Chest, `Lg` = Leggings, `Cp` = Cape)
 
-- `Color of Wardrobes Names` (Dropdown)\
-  Changes the color of wardrobe names in chat messages.\
-  Options: `Black`, `Blue`, `Brown`, `Cyan`, `DarkBlue`, `Green`, `Grey`, `LightBlue`, `Lime`, `Magenta`, `Maroon`, `Navy`, `Olive`, `Orange`, `Purple`, `Red`, `Silver`, `Teal`, `White`, `Yellow`.
+- `Color of Outfit Names` & `Color of Wardrobe Names` (Dropdown)\
+  Changes the color of outfit or wardrobe names in chat messages, respectively.\
+  Options: `Aquamarine`, `Black`, `Blue`, `Brown`, `Cyan`, `DarkBlue`, `Green`, `Grey`, `LightBlue`, `Lime`, `Magenta`, `Maroon`, `Navy`, `Olive`, `Orange`, `Pink`, `Purple`, `ReaperRed`, `Red`, `Redbrewery`, `RossoCorsa`, `SeaGreen`, `Silver`, `Teal`, `Turquoise`, `WeafyGreen`, `White`, `Yellow`.
 </details>
 
 ---
@@ -129,11 +113,20 @@ Prototype build. Most planned features are present.
 
 - Save data is stored as JSON at `ATLYSS/ATLYSS_Data/profileCollections/Vanity_Dresser/outfitData.json`.
   - `""` leaves the slot as-is on load, while `null` clears it.
-  - `null` dye info leaves the slot as-is.
+  - `null` "SlotDye" leaves the slot as-is on load.
+  - `null` "DyeInfo" undyes the slot on load.
+  - `JsonFormatting` in the config file can change the JSON file's formatting.
 - There is no limit to the number of outfits or wardrobes saved.
 - JSON is read once on game launch, then each time you invoke `/vd reload`.\
-  It is written to with each call of `/vd save`/`/vd update`/`/vd delete`/`/vd rename`/`/vd renameWardrobe`.
+  It is written to with each call of `/vd save`, `/vd update`, `/vd delete`, `/vd rename`, `/vd renameWardrobe`.
 </details>
+
+---
+## Mod Compatibility
+<img src="https://gcdn.thunderstore.io/live/repository/icons/BepInEx-BepInExPack-5.4.2100.png" width="32"/> [BepInEx](https://thunderstore.io/c/atlyss/p/BepInEx/BepInExPack/): Allows modding. **\[REQUIRED\]**\
+<img src="https://gcdn.thunderstore.io/live/repository/icons/Soggy_Pancake-AtlyssCommandLib-0.0.8.png" width="32"/> [AtlyssCommandLib](https://thunderstore.io/c/atlyss/p/Soggy_Pancake/AtlyssCommandLib/): Enables chat commands. **\[REQUIRED\]**\
+<img src="https://gcdn.thunderstore.io/live/repository/icons/Nessie-EasySettings-1.2.1.png" width="32"/> [EasySettings](https://thunderstore.io/c/atlyss/p/Nessie/EasySettings/): Enables runtime modification of config settings through a menu. **\[OPTIONAL\]**\
+<img src="https://gcdn.thunderstore.io/live/repository/icons/Catman232-Homebrewery-4.7.42.png" width="32"/> [Homebrewery](https://thunderstore.io/c/atlyss/p/Catman232/Homebrewery/): Enables saving/loading of HB's per slot dyes. **\[OPTIONAL\]**
 
 ---
 ## Credits

@@ -1,5 +1,22 @@
 # Changelog
 
+<details open><summary><b>Prototype</b></summary>
+
+## 0.6.1
+
+### Quality of Life
+- Optimized dye serialization to omit HB dye info when redundant.
+- ZeinaKC helped with the ReadMe again.
+### EasySettings
+- Settings have been reordered. Default wardrobe related settings are at the top, followed by behavior altering, then cosmetic.
+- `Toggle Wardrobe First Syntax` is now hidden while `Always Use Default Wardrobe` is enabled. Updates on Apply.
+- Added `Homebrewery Dye Bit Field Order` dropdown. Lets you decide which bit corresponds to which gear slot.
+- Added more colors (Aquamarine, Pink, ReaperRed, Redbrewery, RossoCorsa, SeaGreen, Turquoise, WeafyGreen) to `Color of Outfit Names` and `Color of Wardrobe Names`.
+### Commands
+- Bit field argument for HB dye slots now accepts `x`/`X` in addition to `1` and `0`. `x`/`X` means to undye the slot on load.
+### Config
+- Added `JsonFormatting` setting. Can reduce file size at the cost of readability.
+
 ## 0.6.0
 
 ### Quality of Life
@@ -86,3 +103,4 @@
 ## 0.1.0
 
 - Initial public prototype.
+</details>

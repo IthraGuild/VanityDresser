@@ -1,4 +1,3 @@
-using System.Runtime.CompilerServices;
 using Newtonsoft.Json;
 
 namespace VanityDresser;
@@ -13,7 +12,7 @@ internal class VanityOutfit
     internal VanityOutfit(EquipSyncStruct vanityStruct, 
         PlayerAppearanceStruct appearanceStruct, 
         bool saveDye = true, 
-        Slots? saveHbDye = null)
+        HomebrewerySlotDyeState? saveHbDye = null)
     {
         if (VanityDresser.InvertEmptyHidden.Value)
         {
@@ -48,28 +47,35 @@ internal class VanityOutfit
         
         if (VanityDresser.HomebreweryPresent)
         {
-            GetHomebrewerySlotDyeInfo(saveHbDye ?? (saveDye ? Slots.Helm | Slots.Chest | Slots.Leggings | Slots.Cape : 0));
+            //Don't save HB info if not specified
+            //Prevents redundant set while cutting down file size
+            GetHomebrewerySlotDyeInfo(saveHbDye ?? new HomebrewerySlotDyeState(false));
         }
     }
 
-    [MethodImpl(MethodImplOptions.NoInlining | MethodImplOptions.NoOptimization)]
-    private void GetHomebrewerySlotDyeInfo(Slots flags)
+    private void GetHomebrewerySlotDyeInfo(HomebrewerySlotDyeState flags)
     {
-        if ((flags & Slots.Helm) != 0)
+        //Don't save HB info if slot is UnDye while main dye is saved
+        //Prevents redundant set while cutting down file size
+        if (flags.Helm == HbDye.Dye 
+            || (flags.Helm == HbDye.UnDye && Dye == string.Empty))
         {
-            HelmDye = new HomebrewerySlotDye(Slots.Helm);
+            HelmDye = new HomebrewerySlotDyeInfo(Slots.Helm, flags.Helm);
         }
-        if ((flags & Slots.Chest) != 0)
+        if (flags.Chest == HbDye.Dye
+            || (flags.Chest == HbDye.UnDye && Dye == string.Empty))
         {
-            ChestDye = new HomebrewerySlotDye(Slots.Chest);
+            ChestDye = new HomebrewerySlotDyeInfo(Slots.Chest, flags.Chest);
         }
-        if ((flags & Slots.Leggings) != 0)
+        if (flags.Leggings == HbDye.Dye
+            || (flags.Leggings == HbDye.UnDye && Dye == string.Empty))
         {
-            LeggingsDye = new HomebrewerySlotDye(Slots.Leggings);
+            LeggingsDye = new HomebrewerySlotDyeInfo(Slots.Leggings, flags.Leggings);
         }
-        if ((flags & Slots.Cape) != 0)
+        if (flags.Cape == HbDye.Dye
+            || (flags.Cape == HbDye.UnDye && Dye == string.Empty))
         {
-            CapeDye = new HomebrewerySlotDye(Slots.Cape);
+            CapeDye = new HomebrewerySlotDyeInfo(Slots.Cape, flags.Cape);
         }
     }
 
@@ -80,7 +86,7 @@ internal class VanityOutfit
         Leggings = Leggings?.Replace("#HB#", string.Empty).Replace('`', '-');
         Cape = Cape?.Replace("#HB#", string.Empty).Replace('`', '-');
         Shield = Shield?.Replace("#HB#", string.Empty).Replace('`', '-');
-        Dye = Dye?.Replace("#HB#", string.Empty).Replace('`', '-');
+        Dye = Dye.Replace("#HB#", string.Empty).Replace('`', '-');
     }
 
     [JsonProperty] internal string? Helm = string.Empty;
@@ -88,9 +94,9 @@ internal class VanityOutfit
     [JsonProperty] internal string? Leggings = string.Empty;
     [JsonProperty] internal string? Cape = string.Empty;
     [JsonProperty] internal string? Shield = string.Empty;
-    [JsonProperty] internal string? Dye = string.Empty;
-    [JsonProperty] internal HomebrewerySlotDye? HelmDye;
-    [JsonProperty] internal HomebrewerySlotDye? ChestDye;
-    [JsonProperty] internal HomebrewerySlotDye? LeggingsDye;
-    [JsonProperty] internal HomebrewerySlotDye? CapeDye;
+    [JsonProperty] internal string Dye = string.Empty;
+    [JsonProperty] internal HomebrewerySlotDyeInfo? HelmDye;
+    [JsonProperty] internal HomebrewerySlotDyeInfo? ChestDye;
+    [JsonProperty] internal HomebrewerySlotDyeInfo? LeggingsDye;
+    [JsonProperty] internal HomebrewerySlotDyeInfo? CapeDye;
 }

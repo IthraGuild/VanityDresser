@@ -207,22 +207,38 @@ internal static class StorageHelper
     [MethodImpl(MethodImplOptions.NoInlining | MethodImplOptions.NoOptimization)]
     private static void ApplyHomebreweryDyeInfo(VanityOutfit vanityData)
     {
+        var anySlotDyed = false;
         if (vanityData.HelmDye != null)
         {
-            CharDisplayManager._local.SetSlotDye(FolderType.Helm, vanityData.HelmDye.DyeInfo);
+            CharDisplayManager._local.SetSlotDye(FolderType.Helm, 
+                vanityData.HelmDye.DyeInfo 
+                ?? Player._mainPlayer._pVisual._playerRaceModel._equipDisplay._setArmorDye._dyeParams);
+            anySlotDyed = true;
         }
         if (vanityData.ChestDye != null)
         {
-            CharDisplayManager._local.SetSlotDye(FolderType.Chestpiece, vanityData.ChestDye.DyeInfo);
+            CharDisplayManager._local.SetSlotDye(FolderType.Chestpiece, 
+                vanityData.ChestDye.DyeInfo 
+                ?? Player._mainPlayer._pVisual._playerRaceModel._equipDisplay._setArmorDye._dyeParams);
+            anySlotDyed = true;
         }
         if (vanityData.LeggingsDye != null)
         {
-            CharDisplayManager._local.SetSlotDye(FolderType.Leggings, vanityData.LeggingsDye.DyeInfo);
+            CharDisplayManager._local.SetSlotDye(FolderType.Leggings, 
+                vanityData.LeggingsDye.DyeInfo 
+                ?? Player._mainPlayer._pVisual._playerRaceModel._equipDisplay._setArmorDye._dyeParams);
+            anySlotDyed = true;
         }
         if (vanityData.CapeDye != null)
         {
-            CharDisplayManager._local.SetSlotDye(FolderType.Cape, vanityData.CapeDye.DyeInfo);
+            CharDisplayManager._local.SetSlotDye(FolderType.Cape, 
+                vanityData.CapeDye.DyeInfo 
+                ?? Player._mainPlayer._pVisual._playerRaceModel._equipDisplay._setArmorDye._dyeParams);
+            anySlotDyed = true;
         }
-        CT.AllDyesOut();
+        if(anySlotDyed)
+        {
+            CT.AllDyesOut();
+        }
     }
 }

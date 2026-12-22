@@ -1,5 +1,4 @@
 using static VanityDresser.StorageHelper;
-using BepInEx;
 using Newtonsoft.Json;
 
 namespace VanityDresser;
@@ -107,7 +106,7 @@ internal class Storage
         }
 
         _ = Task.Run(async () => await File.WriteAllTextAsync(OutfitDataFile, 
-            JsonConvert.SerializeObject(_outfitDict, Formatting.Indented))
+            JsonConvert.SerializeObject(_outfitDict, VanityDresser.JsonFormatting.Value))
             .ContinueWith(SaveFileCompletionHandler));
     }
 
@@ -176,7 +175,10 @@ internal class Storage
 
     //Cache management
     
-    internal bool Save(ref string outfit, ref string? wardrobe, bool saveDye = true, Slots? saveHbDye = null)
+    internal bool Save(ref string outfit, 
+        ref string? wardrobe, 
+        bool saveDye = true, 
+        HomebrewerySlotDyeState? saveHbDye = null)
     {
         var wardrobeIsNull = wardrobe is null;
         wardrobe ??= GetDefaultWardrobe;
@@ -211,7 +213,10 @@ internal class Storage
         return true;
     }
 
-    internal bool Update(ref string outfit, ref string? wardrobe, bool saveDye = true, Slots? saveHbDye = null)
+    internal bool Update(ref string outfit, 
+        ref string? wardrobe, 
+        bool saveDye = true, 
+        HomebrewerySlotDyeState? saveHbDye = null)
     {
         var wardrobeIsNull = wardrobe is null;
         wardrobe ??= GetDefaultWardrobe;

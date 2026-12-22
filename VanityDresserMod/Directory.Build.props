@@ -19,7 +19,6 @@
         <ThunderstoreDependency Include="BepInEx-BepInExPack-5.4.2100" Visible="false" />
         <ThunderstoreDependency Include="Soggy_Pancake-AtlyssCommandLib-0.0.8" Visible="false" />
         <ThunderstoreDependency Include="Nessie-EasySettings-1.2.1" Visible="false" />
-        <ThunderstoreDependency Include="Catman232-Homebrewery-4.7.42" Visible="false" />
         
         <!-- Output items to include from build assemblies -->
         <ThunderstoreAssemblyInclude Include="$(AssemblyName).dll" Visible="false" />
