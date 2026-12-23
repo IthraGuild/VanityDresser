@@ -22,6 +22,8 @@
 
 - When `"optional:saveHBDye(hbitField)"` is not provided to a command, its hbits are implicitly set to `0000`, which defaults to the already present dye. Each hbit corresponds to a different HB slot dye: (left-to-right) Helm, Chest, Leggings, Cape. This order can be changed with `Homebrewery Dye HBit Field Order` in the settings. HBits support values of `1`, `0`, and `x`/`X`.
 
+- `"optional:saveDye(bitFlag)"` and `"optional:saveHBDye(hbitField)"` can be provided in either order, due to their signatures being unique.
+
 #### Defaults
 - By default, `Default Wardrobe` is overriden to be your current character's slot number, effectively creating character specific wardrobes. All wardrobes are accessible to all characters via `"optional:wardrobe"` arguments, except when `Always Use Default Wardrobe` is enabled in the settings.
 
@@ -42,7 +44,7 @@
 
 #### Saving
 - `/vd save "outfit" "optional:wardrobe" "optional:saveDye(bitFlag)" "optional:saveHBDye(hbitField)"`\
-  Saves your current vanity slots and dye as "outfit" in "wardrobe". Will create "wardrobe" automatically. "saveDye" can be `1` or `0`, to save your current dye or not. "saveHBDye" is 4 hbits, each corresponding to a different HB slot dye: (left-to-right) Helm, Chest, Leggings, Cape. HBits can be `1`, `0`, or `x`/`X`, to save the slot's current dye, not, or to undye. "wardrobe" must be specified for "saveDye" and "saveHBDye" to become accessible.\
+  Saves your current vanity slots and dye as "outfit" in "wardrobe". Will create "wardrobe" automatically. "saveDye" can be `1` or `0`, to save your current dye or not. "saveHBDye" is 4 hbits, each corresponding to a different HB slot dye: (left-to-right) Helm, Chest, Leggings, Cape. HBits can be `1`, `0`, or `x`/`X`, to save the slot's current dye, not, or to undye. "wardrobe" must be specified first for "saveDye" or "saveHBDye" to become accessible.\
   ***Aliases:*** `sav`, `register`, `tag`, `add`.
 
 #### Loading
@@ -131,7 +133,7 @@
   - `JsonFormatting` in the config file can change the JSON file's formatting.
 - There is no limit to the number of outfits or wardrobes saved.
 - JSON is read once on game launch, then each time you invoke `/vd reload`.\
-  It is written to with each call of `/vd save`, `/vd update`, `/vd delete`, `/vd rename`, `/vd renameWardrobe`.
+  It is written to with each call of `/vd save`, `/vd delete`, `/vd update`, `/vd rename`, `/vd renameWardrobe`.
 </details>
 
 ---

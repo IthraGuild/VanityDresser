@@ -354,36 +354,33 @@ internal class Storage
             _outfitNameDict.Add(newWardrobe, new KeyValuePair<string, Dictionary<string, string>>(newWardrobe, 
                 new Dictionary<string, string>(Comparer)));
         }
-        else if (!newWardrobeIsNull) //newWardrobe == oldWardrobe if newWardrobeIsNull == true
+        //Ensure newWardrobe is case correct for messages
+        else if (!newWardrobeIsNull)
         {
             newWardrobe = _outfitNameDict[newWardrobe].Key;
-
-            //Check newOutfit does not already exist, exclude case for simply renaming without moving
-            if (!oldWardrobe.Equals(newWardrobe, DefaultStringComparison)
-                && _outfitDict[newWardrobe].ContainsKey(newOutfit))
-            {
-                newOutfit = _outfitNameDict[newWardrobe].Value[newOutfit];
-                VanityDresser.Log.LogInfo(
-                    $"{newWardrobe} :: {newOutfit} already exists in cache, aborting rename of {oldWardrobe} :: " +
-                    $"{oldOutfit}.");
-                
-                if (oldWardrobeIsNull)
-                {
-                    oldWardrobe = null;
-                }
-                if (newWardrobeIsNull)
-                {
-                    newWardrobe = null;
-                }
-                return nameCollision;
-            }
         }
-
-        //Remove the current entry, add it back under the new name
-        var outfit = _outfitDict[oldWardrobe][oldOutfit];
+        
+        //Attempt to add the new entry
+        if (!_outfitDict[newWardrobe].TryAdd(newOutfit, _outfitDict[oldWardrobe][oldOutfit]))
+        {
+            newOutfit = _outfitNameDict[newWardrobe].Value[newOutfit];
+            VanityDresser.Log.LogInfo(
+                $"{newWardrobe} :: {newOutfit} already exists in cache, aborting rename of {oldWardrobe} :: " +
+                $"{oldOutfit}.");
+                
+            if (oldWardrobeIsNull)
+            {
+                oldWardrobe = null;
+            }
+            if (newWardrobeIsNull)
+            {
+                newWardrobe = null;
+            }
+            return nameCollision;
+        }
+        //Remove the old entry
         _outfitDict[oldWardrobe].Remove(oldOutfit);
         _outfitNameDict[oldWardrobe].Value.Remove(oldOutfit);
-        _outfitDict[newWardrobe].Add(newOutfit, outfit);
         _outfitNameDict[newWardrobe].Value.Add(newOutfit, newOutfit);
         RemoveEmptyWardrobe(oldWardrobe);
         VanityDresser.Log.LogInfo($"{oldWardrobe} :: {oldOutfit} renamed to {newWardrobe} :: {newOutfit}.");

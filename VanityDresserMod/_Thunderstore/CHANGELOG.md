@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.0.1
+
+### Quality of Life
+- Updated repo link to point to main branch.
+- Clarified syntax behavior for optional dye arguments.
+- Reordered list of command names in Save Data section to reflect ordering elsewhere.
+### Commands
+- `/vd rename` now properly checks for name collision before removing the old entry. Used to just delete the old entry if the new entry already existed, instead of aborting.
+
 ## 1.0.0
 
 - Initial Thunderstore release.
