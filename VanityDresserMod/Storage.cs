@@ -360,8 +360,22 @@ internal class Storage
             newWardrobe = _outfitNameDict[newWardrobe].Key;
         }
         
-        //Attempt to add the new entry
-        if (!_outfitDict[newWardrobe].TryAdd(newOutfit, _outfitDict[oldWardrobe][oldOutfit]))
+        //Recapitalizing existing entry
+        if (newOutfit.Equals(oldOutfit, DefaultStringComparison) 
+            && newWardrobe.Equals(oldWardrobe, DefaultStringComparison))
+        {
+            //Remove the outfit and add it back with the recapitalized key
+            var outfit = _outfitDict[oldWardrobe][oldOutfit];
+            _outfitDict[oldWardrobe].Remove(oldOutfit);
+            _outfitDict[newWardrobe].Add(newOutfit, outfit);
+        }
+        //Try copying to the new entry
+        else if (_outfitDict[newWardrobe].TryAdd(newOutfit, _outfitDict[oldWardrobe][oldOutfit]))
+        {
+            _outfitDict[oldWardrobe].Remove(oldOutfit);
+        }
+        //Name collision
+        else
         {
             newOutfit = _outfitNameDict[newWardrobe].Value[newOutfit];
             VanityDresser.Log.LogInfo(
@@ -378,8 +392,7 @@ internal class Storage
             }
             return nameCollision;
         }
-        //Remove the old entry
-        _outfitDict[oldWardrobe].Remove(oldOutfit);
+        //Rename successful
         _outfitNameDict[oldWardrobe].Value.Remove(oldOutfit);
         _outfitNameDict[newWardrobe].Value.Add(newOutfit, newOutfit);
         RemoveEmptyWardrobe(oldWardrobe);

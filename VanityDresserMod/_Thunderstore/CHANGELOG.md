@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.2
+
+### Commands
+- `/vd rename` can once again recapitalize names.
+
 ## 1.0.1
 
 ### Quality of Life

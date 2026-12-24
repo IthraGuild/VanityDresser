@@ -150,7 +150,7 @@
 - Kiseff for making ATLYSS.
 - Soggy_Pancake, Marioalexsan, Nessie, Catman for developing the frameworks this mod uses.
 - Marioalexsan, Catman, ZeinaKC, Soggy_Pancake for pointing me to the resources needed to get started.
-- ZeinaKC, Catman, Marioalexsan, RadioReaper, Soggy_Pancake for bouncing off feature ideas and code implementations.
+- ZeinaKC, Catman, Marioalexsan, RadioReaper, Soggy_Pancake, WolfKann for bouncing off feature ideas and code implementations.
 - ZeinaKC, RadioReaper, WeafyAnna for testing & feedback.
 - WeafyAnna for drawing the icon.
 - ZeinaKC for iterating on the ReadMe.
