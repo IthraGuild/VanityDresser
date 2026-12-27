@@ -144,7 +144,11 @@
   - `null` "DyeInfo" undyes the slot on load.
   - `JsonFormatting` in the config file can change the JSON file's formatting.
   - When "SlotDye" and "Dye" having matching color parameters, "SlotDye" is set to `null`.
+<!-- -->
+
 - There is no limit to the number of outfits or wardrobes saved.
+<!-- -->
+
 - JSON is read once on game launch, then each time you invoke `/vd reload`.\
   It is written to with each call of `/vd save`, `/vd delete`, `/vd update`, `/vd rename`, `/vd renameWardrobe`.
 </details>
@@ -152,22 +156,25 @@
 ---
 ## Mod Compatibility
 <img src="https://gcdn.thunderstore.io/live/repository/icons/BepInEx-BepInExPack-5.4.2100.png" width="32"/> [BepInEx](https://thunderstore.io/c/atlyss/p/BepInEx/BepInExPack/): Allows modding. **\[REQUIRED\]**\
-<img src="https://gcdn.thunderstore.io/live/repository/icons/Soggy_Pancake-AtlyssCommandLib-0.0.8.png" width="32"/> [AtlyssCommandLib](https://thunderstore.io/c/atlyss/p/Soggy_Pancake/AtlyssCommandLib/): Enables chat commands. **\[REQUIRED\]**\
+<img src="https://gcdn.thunderstore.io/live/repository/icons/Soggy_Pancake-AtlyssCommandLib-0.0.8.png" width="32"/> [AtlyssCommandLib](https://thunderstore.io/c/atlyss/p/Soggy_Pancake/AtlyssCommandLib/): Enables chat commands. **\[REQUIRED\]**
+<!-- -->
+
 <img src="https://gcdn.thunderstore.io/live/repository/icons/Nessie-EasySettings-1.2.1.png" width="32"/> [EasySettings](https://thunderstore.io/c/atlyss/p/Nessie/EasySettings/): Enables runtime modification of config settings through a menu. **\[OPTIONAL\]**\
-<img src="https://gcdn.thunderstore.io/live/repository/icons/Catman232-Homebrewery-4.7.42.png" width="32"/> [Homebrewery](https://thunderstore.io/c/atlyss/p/Catman232/Homebrewery/): Enables saving/loading of HB's per slot dyes. **\[OPTIONAL\]**\
-<img src="https://ccdn.thunderstore.io/live/repository/icons/Tanuki-Tanuki_Atlyss-2.4.0.png" width="32"/> [Tanuki Atlyss](): Hijacks AtlyssCommandLib's `/help` command. **\[CONFLICT\]**\
-<img src="https://ccdn.thunderstore.io/live/repository/icons/TaifiPaw-AdminCMDS-2.0.0.png" width="32"/> [AdminCMDS](https://thunderstore.io/c/atlyss/p/TaifiPaw/AdminCMDS/): Hijacks AtlyssCommandLib's `/help` command. **\[CONFLICT\]**
+<img src="https://gcdn.thunderstore.io/live/repository/icons/Catman232-Homebrewery-4.7.42.png" width="32"/> [Homebrewery](https://thunderstore.io/c/atlyss/p/Catman232/Homebrewery/): Enables saving/loading of HB's per slot dyes. **\[OPTIONAL\]**
+<!-- -->
+
+<img src="https://ccdn.thunderstore.io/live/repository/icons/Tanuki-Tanuki_Atlyss-2.4.0.png" width="32"/> [Tanuki Atlyss](): Overrides AtlyssCommandLib's `/help` command. **\[CONFLICT\]**
 
 ---
 ## Credits
-- Kiseff for making ATLYSS.
-- Soggy_Pancake, Marioalexsan, Nessie, Catman for developing the frameworks this mod uses.
-- Marioalexsan, Catman, ZeinaKC, Soggy_Pancake for pointing me to the resources needed to get started.
-- ZeinaKC, Catman, Marioalexsan, RadioReaper, Soggy_Pancake, WolfKann for bouncing off feature ideas and code implementations.
-- ZeinaKC, RadioReaper, WeafyAnna for testing & feedback.
-- WeafyAnna for drawing the icon.
-- ZeinaKC for iterating on the ReadMe.
-- ZeinaKC for helping test dye synchronicity in multiplayer.
-- ZeinaKC for tips on markdown formatting.
-- NunyaBusiness for morale support.
-- Catman for plunging me down the hellhole known as async.
+- **Kiseff** for making ATLYSS.
+- **Soggy_Pancake**, **Marioalexsan**, **Nessie**, **Catman** for developing the frameworks this mod uses.
+- **Marioalexsan**, **Catman**, **ZeinaKC**, **Soggy_Pancake** for pointing me to the resources needed to get started.
+- **ZeinaKC**, **Catman**, **Marioalexsan**, **RadioReaper**, **Soggy_Pancake**, **WolfKann** for bouncing off feature ideas and code implementations.
+- **ZeinaKC**, **RadioReaper**, **WeafyAnna** for testing & feedback.
+- **WeafyAnna** for drawing the icon.
+- **ZeinaKC** for iterating on the ReadMe.
+- **ZeinaKC** for helping test dye synchronicity in multiplayer.
+- **ZeinaKC** for tips on markdown formatting.
+- **NunyaBusiness** for morale support.
+- **Catman** for plunging me down the hellhole known as async.
