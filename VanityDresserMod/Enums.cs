@@ -13,8 +13,10 @@ internal enum Slots
 internal enum DefaultWardrobeOverrides
 {
     None,
-    Slot,
-    Name
+    Class,
+    Name,
+    Race,
+    Slot
 }
 
 internal enum Colors

@@ -36,9 +36,18 @@ internal static class StorageHelper
         (ProfileDataManager._current.SelectedFileIndex+1).ToString();
     private static string GetCurrentCharacterName =>
         Player._mainPlayer._nickname;
+    private static string GetCurrentCharacterRace =>
+        Player._mainPlayer._pVisual._playerAppearanceStruct._setRaceTag;
+    private static string GetCurrentCharacterClass => Player._mainPlayer._pStats._syncClass == string.Empty
+        ? GameManager._current._statLogics._emptyClassName
+        : Player._mainPlayer._pStats._syncClassTier > 0
+        ? Player._mainPlayer._pStats._class._playerClassTiers[Player._mainPlayer._pStats._syncClassTier-1]._classTierName
+        : Player._mainPlayer._pStats._class._className;
     internal static string GetDefaultWardrobe => VanityDresser.DefaultWardrobeOverride.Value switch
     {
+        DefaultWardrobeOverrides.Class => GetCurrentCharacterClass,
         DefaultWardrobeOverrides.Name => GetCurrentCharacterName,
+        DefaultWardrobeOverrides.Race => GetCurrentCharacterRace,
         DefaultWardrobeOverrides.Slot => GetCurrentCharacterSlot,
         _ => VanityDresser.DefaultWardrobe.Value
     };
