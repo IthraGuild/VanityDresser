@@ -4,10 +4,12 @@
 
 ### Quality of Life
 - Removed a redundant error message regarding Homebrewery version compatability.
+- Loading an outfit now triggers a character save.
 ### EasySettings
 - Added options for Race and Class names to `Override Default with Character...` and re-ordered options to be alphabetical, bar `None` which stays at the top.
 ### Commands
 ### Config
+- Added `SaveOnLoad` setting to disable new auto-save feature.
 
 ## 1.0.2
 

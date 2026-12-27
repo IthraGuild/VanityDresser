@@ -241,6 +241,11 @@ internal class Storage
         outfit = _outfitNameDict[wardrobe].Value[outfit];
         VanityDresser.Log.LogInfo($"Loaded {_outfitNameDict[wardrobe].Key} :: {outfit} from cache.");
         
+        if (VanityDresser.SaveOnLoad.Value)
+        {
+            ProfileDataManager._current.Save_ProfileData();
+        }
+        
         wardrobe = wardrobeIsNull ? null : _outfitNameDict[wardrobe].Key;
         return true;
     }

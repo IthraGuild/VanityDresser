@@ -28,6 +28,7 @@ public class VanityDresser : BaseUnityPlugin
     private static ConfigEntry<string> _homebreweryVersion = null!;
     internal static ConfigEntry<HbBitOrder> HbDyeHBitFieldOrder = null!;
     internal static ConfigEntry<Formatting> JsonFormatting = null!;
+    internal static ConfigEntry<bool> SaveOnLoad = null!;
     
     internal static bool HomebreweryPresent;
     
@@ -85,6 +86,10 @@ public class VanityDresser : BaseUnityPlugin
             Formatting.Indented, 
             "Determines the formatting of the save data file. " +
             "Omitting formatting reduces file size at the cost of human readability.");
+        SaveOnLoad = Config.Bind("Misc", 
+            "SaveOnLoad", 
+            true, 
+            "When enabled, triggers a character save whenever an outfit is loaded.");
         
         Debug.Log($"{ModInfo.NAME} constructed!");
     }
