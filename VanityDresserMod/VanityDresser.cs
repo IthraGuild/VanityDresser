@@ -29,6 +29,7 @@ public class VanityDresser : BaseUnityPlugin
     internal static ConfigEntry<HbBitOrder> HbDyeHBitFieldOrder = null!;
     internal static ConfigEntry<Formatting> JsonFormatting = null!;
     internal static ConfigEntry<bool> SaveOnLoad = null!;
+    internal static ConfigEntry<int> NearestMatchTrigger = null!;
     
     internal static bool HomebreweryPresent;
     
@@ -90,6 +91,11 @@ public class VanityDresser : BaseUnityPlugin
             "SaveOnLoad", 
             true, 
             "When enabled, triggers a character save whenever an outfit is loaded.");
+        NearestMatchTrigger = Config.Bind("NearestMatch", 
+            "NearestMatchTrigger", 
+            3, 
+            new ConfigDescription("Determines the minimum string length needed to trigger nearest match results.", 
+                new AcceptableValueRange<int>(1,10)));
         
         Debug.Log($"{ModInfo.NAME} constructed!");
     }
@@ -178,15 +184,18 @@ public class VanityDresser : BaseUnityPlugin
         {
             Settings.OnInitialized.AddListener(() =>
             {
-                var tab = Settings.ModTab;
-                tab.AddHeader(ModInfo.GUID);
+                var tab = Settings.GetOrAddCustomTab("Vanity Dresser");
+                tab.AddHeader("Default Wardrobe");
                 tab.AddTextField("Default Wardrobe", DefaultWardrobe, "Wardrobe...");
                 tab.AddDropdown("Override Default with Character...", DefaultWardrobeOverride);
                 tab.AddToggle("Always Use Default Wardrobe", AlwaysUseDefault);
+                tab.AddHeader("Behavior Options");
                 _toggleSyntax = tab.AddToggle("Toggle Wardrobe First Syntax", WardrobeFirst).Root.gameObject;
                 tab.AddToggle("Invert Empty/Hidden Slot Behavior", InvertEmptyHidden);
-                _hbHBitField = 
-                    tab.AddDropdown("Homebrewery Dye HBit Field Order", HbDyeHBitFieldOrder).Root.gameObject;
+                tab.AddAdvancedSlider("Nearest Match Length", NearestMatchTrigger);
+                _hbHBitField = tab.AddDropdown("Homebrewery Dye HBit Field Order", 
+                    HbDyeHBitFieldOrder).Root.gameObject;
+                tab.AddHeader("Accessibility / Customization");
                 tab.AddDropdown("Color of Wardrobe Names", WardrobeColor);
                 tab.AddDropdown("Color of Outfit Names", OutfitColor);
                 HideEasySetting();

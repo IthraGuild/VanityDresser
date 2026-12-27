@@ -125,17 +125,18 @@ internal static class CommandsHelper
     internal const string TermWardrobe = "\"wardrobe\"";
     internal const string TermOptionalWardrobe = "\"optional:wardrobe\"";
     internal const string TermOutfit = "\"outfit\"";
+    private const string TermOptionalOutfit = "\"optional:outfit\"";
     private const string TermOptionalBitFlag = "\"optional:saveDye(bitFlag)\"";
     internal const string TermOptionalHBitField = "\"optional:saveHBDye(hbitField)\"";
 
     private static string PhraseOptionalFlags(string? bitFlag, string? bitField) => 
         $"{(bitFlag != null ? $" {bitFlag}" : string.Empty)}{(bitField != null ? $" {bitField}" : string.Empty)}";
     
-    private static string PhraseOptionalTerms(string outfit = TermOutfit, 
+    private static string PhraseOptionalTerms(bool wardrobeFirst, string outfit = TermOutfit, 
         string wardrobe = TermOptionalWardrobe,
         string? bitFlag = null,
         string? bitField = null) => 
-        VanityDresser.WardrobeFirst.Value 
+        wardrobeFirst
             ? ClrTxt($"{(VanityDresser.AlwaysUseDefault.Value ? string.Empty : $"{wardrobe} ")}{outfit}" +
                      $"{PhraseOptionalFlags(bitFlag, bitField)}", ClrHnt)
             : ClrTxt($"{outfit}{(VanityDresser.AlwaysUseDefault.Value ? string.Empty : $" {wardrobe}")}" +
@@ -143,21 +144,32 @@ internal static class CommandsHelper
     
     internal static string PhraseCommandUsage(string command, bool hasFlags = false) => 
         $"{ClrTxt($"{TermUsage}{CmdRoot} {command}", ClrMsg)} {(hasFlags 
-            ? PhraseOptionalTerms(TermOutfit, 
+            ? PhraseOptionalTerms(VanityDresser.WardrobeFirst.Value,
+            TermOutfit, 
             TermOptionalWardrobe, 
             TermOptionalBitFlag, 
             VanityDresser.HomebreweryPresent 
                 ? TermOptionalHBitField 
                 : null) 
-            : PhraseOptionalTerms())}";
+            : PhraseOptionalTerms(VanityDresser.WardrobeFirst.Value))}";
     
     internal static string PhraseRenameUsage => 
         $"{ClrTxt($"{TermUsage}{CmdRoot} {CmdRename}", ClrMsg)} " +
-        $"{PhraseOptionalTerms("\"outfitFrom\"", "\"optional:wardrobeFrom\"")} " +
-        $"{PhraseOptionalTerms("\"outfitTo\"", "\"optional:wardrobeTo\"")}";
+        $"{PhraseOptionalTerms(VanityDresser.WardrobeFirst.Value, 
+            "\"outfitFrom\"", 
+            "\"optional:wardrobeFrom\"")} " +
+        $"{PhraseOptionalTerms(VanityDresser.WardrobeFirst.Value, 
+            "\"outfitTo\"", 
+            "\"optional:wardrobeTo\"")}";
     
     internal static string PhraseListUsage => 
-        $"{ClrTxt($"{TermUsage}{CmdRoot} {CmdList}", ClrMsg)} {ClrTxt(TermOptionalWardrobe, ClrHnt)}";
+        $"{ClrTxt($"{TermUsage}{CmdRoot} {CmdList}", ClrMsg)} " +
+        $"{PhraseOptionalTerms(true, TermOptionalOutfit)}";
+
+    internal static string PhraseListWardrobeUsage =>
+        $"{ClrTxt($"{TermUsage}{CmdRoot} {CmdListWardrobe}" + 
+                  $"{(VanityDresser.AlwaysUseDefault.Value ? string.Empty : $" {TermOptionalWardrobe}")}", 
+            ClrMsg)}";
     
     //Error reporting
 

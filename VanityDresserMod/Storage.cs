@@ -486,7 +486,7 @@ internal class Storage
         return success ? mergeSuccess : mergeFailure;
     }
 
-    internal List<string> GetOutfitNames(ref string? wardrobe)
+    internal List<string> GetOutfitNames(ref string? wardrobe, string? outfit)
     {
         wardrobe ??= GetDefaultWardrobe;
 
@@ -499,21 +499,34 @@ internal class Storage
         }
         
         wardrobe = _outfitNameDict[wardrobe].Key;
-        names = _outfitDict[wardrobe].Keys.ToList();
-        names.Sort(Comparer);
+        if (outfit == null)
+        {
+            names = _outfitDict[wardrobe].Keys.ToList();
+            names.Sort(Comparer);
+        }
+        else
+        {
+            names = GetNearestMatches(outfit, _outfitDict[wardrobe].Keys.ToList(), DefaultStringComparison);
+        }
         return names;
     }
 
-    internal List<string> GetAllWardrobeNames()
+    internal List<string> GetAllWardrobeNames(string? wardrobe)
     {
         List<string> names = [];
 
-        foreach (var wardrobe in _outfitDict)
+        if (wardrobe == null)
         {
-            names.Add($"{wardrobe.Key}");
+            foreach (var entry in _outfitDict)
+            {
+                names.Add($"{entry.Key}");
+            }
+            names.Sort(Comparer);
         }
-        
-        names.Sort(Comparer);
+        else
+        {
+            names = GetNearestMatches(wardrobe, _outfitDict.Keys.ToList(), DefaultStringComparison);
+        }
         
         return names;
     }

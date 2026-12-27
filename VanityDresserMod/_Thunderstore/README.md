@@ -35,6 +35,8 @@
 
 - By default, empty vanity slots will not be loaded (leaves slot unchanged), while hidden vanity slots will clear their respective slot on load (removes the illusion). `Invert Empty/Hidden Slot Behavior` in the settings changes this behavior. Note: The slot *behavior* is saved to outfits, *not* empty/hidden state; the toggle only affects how outfits are saved, not how they're loaded.
 
+- By default, nearest match is performed on arguments of 3 characters or longer in commands that support it. This value can be adjusted with the setting `Nearest Match Length`.
+
 #### Text Coloration
 - Chat messages are in yellow, with cyan highlighting for key information, and red for errors. Additional information is logged to the BepInEx console.
 
@@ -55,7 +57,7 @@
 
 #### Loading
 - `/vd load "outfit" "optional:wardrobe"`\
-  Applies a saved outfit to your vanity slots and dye, items not required. Performs nearest match for both "outfit" and "wardrobe" when either is 3 characters or longer, respectively.\
+  Applies a saved outfit to your vanity slots and dye, items not required. "outfit" and "wardrobe" can be nearest matched, respectively.\
   ***Aliases:*** `lod`, `equip`, `wear`, `use`.
 
 #### Deleting
@@ -77,16 +79,16 @@
   ***Aliases:*** `rnw`, `renameWdr`, `migrate`, `merge`.
 
 #### Browsing
-- `/vd list "optional:wardrobe"`\
-  Lists all saved outfits within a given wardrobe, comma separated. Performs nearest match when "wardrobe" is 3 characters or longer.\
+- `/vd list "optional:wardrobe" "optional:outfit"`\
+  Lists all saved outfits within a given wardrobe, comma separated. Providing "outfit" in addition to "wardrobe" shows results for nearest match. "wardrobe" can be nearest matched.\
   ***Aliases:*** `lst`, `browse`.
 
 - `/vd listall`\
   Lists all saved outfits by wardrobe, as if you called `/vd list` for every wardrobe.\
   ***Aliases:*** `lsa`, `browseAll`.
 
-- `/vd listwardrobe`\
-  Lists all wardrobes in save data, comma separated.\
+- `/vd listwardrobe "optional:wardrobe"`\
+  Lists all wardrobes in save data, comma separated. Providing "wardrobe" shows results for nearest match. Ignores `Default Wardrobe`.\
   ***Aliases:*** `lsw`, `listWdr`, `listWardrobes`, `browseWdr`, `browseWardrobe`, `browseWardrobes`.
 
 #### Refreshing
@@ -116,6 +118,10 @@
 
 - `Invert Empty/Hidden Slot Behavior` *(Toggle)*\
   Swaps the behavior of empty and hidden vanity slots when saving outfits. While enabled, empty slots will clear the slot on load while hidden slots will leave it as-is. Only affects how outfits are saved, not how they're loaded; this toggle has no effect on existing outfit behavior.
+
+- `Nearest Match Length` *(AdvancedSlider)*\
+  Sets the minimum length needed for nearest match to be performed. Strings below this length are only tested for exact matches.\
+  ***Range:*** 1 - 10
 
 - `Homebrewery Dye HBit Field Order` *(Dropdown)*\
   Changes which slot each hbit corresponds to for `"optional:saveHBDye(hbitField)"`. This setting is hidden when Homebrewery is not detected.\

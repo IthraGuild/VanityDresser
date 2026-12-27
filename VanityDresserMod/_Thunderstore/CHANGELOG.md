@@ -5,9 +5,14 @@
 ### Quality of Life
 - Removed a redundant error message regarding Homebrewery version compatability.
 - Loading an outfit now triggers a character save.
+- Revised nearest match explanations to be more succinct.
 ### EasySettings
+- Moved settings to a dedicated tab.
 - Added options for Race and Class names to `Override Default with Character...` and re-ordered options to be alphabetical, bar `None` which stays at the top.
+- Added `Nearest Match Length` setting, which determines the minimum string length to perform nearest matches on.
 ### Commands
+- `/vd list` now takes an optional outfit argument, showing nearest match results when provided.
+- `/vd listwardrobe` now takes an optional wardrobe argument, showing nearest match results when provided.
 ### Config
 - Added `SaveOnLoad` setting to disable new auto-save feature.
 

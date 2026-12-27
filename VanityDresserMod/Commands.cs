@@ -32,10 +32,14 @@ internal class Commands
     
     //Utility
     
-    private void ListOutfits(ref StringBuilder message, string? wardrobe)
+    private void ListOutfits(ref StringBuilder message, string? wardrobe, string? outfit)
     {
-        var outfits = Data.GetOutfitNames(ref wardrobe);
-        message.AppendLine($"{WrapWardrobe(wardrobe)}{ClrTxt("'s outfits:", ClrMsg)}");
+        var outfits = Data.GetOutfitNames(ref wardrobe, outfit);
+        message.AppendLine($"{WrapWardrobe(wardrobe)}{ClrTxt("'s outfits", ClrMsg)}" +
+                           $"{(outfit == null 
+                               ? string.Empty 
+                               : (ClrTxt(" that match ", ClrMsg) + ClrTxt(outfit, ClrHnt)))}" +
+                           $"{ClrTxt(":", ClrMsg)}");
         var len = message.Length;
         foreach (var entry in outfits)
         {
@@ -89,7 +93,7 @@ internal class Commands
                 $"{ClrTxt($"{TermWardrobe} {TermWardrobe}", ClrHnt)}",
                 RenameWardrobeCommand));
         _listCommand = commandRoot.RegisterCommand(CmdList, 
-            "Lists all outfits within a wardrobe.",
+            "Lists all outfits within a wardrobe. Can also search by nearest match.",
             PhraseListUsage,
             ListCommand);
         commandRoot.RegisterAlias(CmdListAlias, _listCommand);
@@ -100,8 +104,8 @@ internal class Commands
                 ListAllCommand));
         commandRoot.RegisterAlias(CmdListWardrobeAlias,
             commandRoot.RegisterCommand(CmdListWardrobe,
-                "Lists all wardrobes.",
-                $"{ClrTxt($"{TermUsage}{CmdRoot} {CmdListWardrobe}", ClrMsg)}",
+                "Lists all wardrobes. Can also search by nearest match.",
+                PhraseListWardrobeUsage,
                 ListWardrobeCommand));
         commandRoot.RegisterAlias(CmdReloadAlias,
             commandRoot.RegisterCommand(CmdReload,
@@ -326,6 +330,7 @@ internal class Commands
     private bool ListCommand(Caller caller, string[] args)
     {
         string? wardrobe = null;
+        string? outfit = null;
         switch (args.Length)
         {
             case 0:
@@ -333,21 +338,30 @@ internal class Commands
             case 1:
                 if (VanityDresser.AlwaysUseDefault.Value)
                 {
-                    goto default;
+                    outfit = args[0];
+                    break;
                 }
                 
                 wardrobe = args[0];
                 break;
+            case 2:
+                if (VanityDresser.AlwaysUseDefault.Value)
+                {
+                    goto default;
+                }
+                
+                outfit = args[1];
+                goto case 1;
             default:
                 Utils.NotifyCaller(caller, InvalidArgLength(!VanityDresser.AlwaysUseDefault.Value 
-                    ? "0 - 1" 
-                    : "0", 
+                    ? "0 - 2" 
+                    : "0 - 1", 
                     args.Length));
                 return false;
         }
 
         var message = new StringBuilder();
-        ListOutfits(ref message, wardrobe);
+        ListOutfits(ref message, wardrobe, outfit);
         
         VanityDresser.Log.LogDebug($"{message}");
         Utils.NotifyCaller(caller, $"{message}");
@@ -365,9 +379,9 @@ internal class Commands
         
         var message = new StringBuilder();
         message.AppendLine($"{ClrTxt("All outfits:", ClrMsg)}");
-        foreach (var entry in Data.GetAllWardrobeNames())
+        foreach (var entry in Data.GetAllWardrobeNames(null))
         {
-            ListOutfits(ref message, entry);
+            ListOutfits(ref message, entry, null);
             message.AppendLine();
         }
         
@@ -379,16 +393,35 @@ internal class Commands
 
     private bool ListWardrobeCommand(Caller caller, string[] args)
     {
-        if (args.Length != 0)
+        string? wardrobe = null;
+        switch (args.Length)
         {
-            Utils.NotifyCaller(caller, InvalidArgLength("0", args.Length));
-            return false;
+            case 0:
+                break;
+            case 1:
+                if (VanityDresser.AlwaysUseDefault.Value)
+                {
+                    goto default;
+                }
+                
+                wardrobe = args[0];
+                break;
+            default:
+                Utils.NotifyCaller(caller, InvalidArgLength(!VanityDresser.AlwaysUseDefault.Value 
+                        ? "0 - 1" 
+                        : "0", 
+                    args.Length));
+                return false;
         }
         
         var message = new StringBuilder();
-        message.AppendLine($"{ClrTxt("All wardrobes:", ClrMsg)}");
+        message.AppendLine($"{ClrTxt("All wardrobes", ClrMsg)}" +
+                           $"{(wardrobe == null 
+                               ? string.Empty 
+                               : (ClrTxt(" that match ", ClrMsg) + ClrTxt(wardrobe, ClrHnt)))}" +
+                           $"{ClrTxt(":", ClrMsg)}");
         var len = message.Length;
-        foreach (var entry in Data.GetAllWardrobeNames())
+        foreach (var entry in Data.GetAllWardrobeNames(wardrobe))
         {
             message.Append($"{WrapWardrobe(entry)}{TermSeparator}");
         }

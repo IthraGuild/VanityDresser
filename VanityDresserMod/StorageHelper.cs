@@ -54,28 +54,30 @@ internal static class StorageHelper
 
     //Utility
     
+    internal static List<string> GetNearestMatches(string name, List<string> names, StringComparison comparison)
+    {
+        if (name.Length < VanityDresser.NearestMatchTrigger.Value)
+        {
+            return [];
+        }
+        
+        return (from n in names.Where(n => n.Contains(name, comparison))
+                orderby n.Length
+                select n).ToList();
+    }
+    
     //match is ref instead of out because we want to leave the value as-is on failure
     internal static bool NearestMatch(string name, List<string> names, ref string match, 
         StringComparison comparison = DefaultStringComparison)
     {
-        if (name.Length < 3)
+        var cache = GetNearestMatches(name, names, comparison).FirstOrDefault();
+        if (cache == null)
         {
             return false;
         }
-        
-        var cache = match;
-        
-        match = (from n in names.Where(n => n.Contains(name, comparison))
-                orderby n.Length
-                select n)
-            .FirstOrDefault();
-        if (match != null)
-        {
-            return true;
-        }
 
         match = cache;
-        return false;
+        return true;
     }
     
     internal static void UpdateVanity(VanityOutfit vanityData)
