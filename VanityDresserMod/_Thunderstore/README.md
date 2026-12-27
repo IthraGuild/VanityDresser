@@ -26,7 +26,7 @@
 
 - When `"optional:saveDye(bitFlag)"` is not provided to a command, `1` is implicitly provided.
 
-- When `"optional:saveHBDye(hbitField)"` is not provided to a command, its hbits are implicitly set to `0000`, which defaults to the already present dye. Each hbit corresponds to a different HB slot dye: (left-to-right) Helm, Chest, Leggings, Cape. This order can be changed with `Homebrewery Dye HBit Field Order` in the settings. HBits support values of `1`, `0`, and `x`/`X`.
+- When `"optional:saveHBDye(hbitField)"` is not provided to a command, its hbits are implicitly set to `1111`, which saves all HB slot dyes. Each hbit corresponds to a different HB slot dye: (left-to-right) Helm, Chest, Leggings, Cape. This order can be changed with `Homebrewery Dye HBit Field Order` in the settings. HBits support values of `1`, `0`, and `x`/`X`.
 
 - `"optional:saveDye(bitFlag)"` and `"optional:saveHBDye(hbitField)"` can be provided in either order, due to their signatures being unique.
 
@@ -143,6 +143,7 @@
   - `null` "SlotDye" leaves the slot as-is on load.
   - `null` "DyeInfo" undyes the slot on load.
   - `JsonFormatting` in the config file can change the JSON file's formatting.
+  - When "SlotDye" and "Dye" having matching color parameters, "SlotDye" is set to `null`.
 - There is no limit to the number of outfits or wardrobes saved.
 - JSON is read once on game launch, then each time you invoke `/vd reload`.\
   It is written to with each call of `/vd save`, `/vd delete`, `/vd update`, `/vd rename`, `/vd renameWardrobe`.
