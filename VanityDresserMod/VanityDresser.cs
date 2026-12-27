@@ -119,8 +119,6 @@ public class VanityDresser : BaseUnityPlugin
             else
             {
                 Log.LogError($"Homebrewery V{homebrewery.Metadata.Version} is unsupported by the current version! " +
-                             $"Upgrade Homebrewery to V4 to enable dependent features.");
-                Log.LogError($"Homebrewery V{homebrewery.Metadata.Version} is unsupported by the current version! " +
                              (homebrewery.Metadata.Version.Major > 4 
                                  ? "Disabling Homebrewery dependent features until this mod is updated." 
                                  : "Upgrade Homebrewery to V4 to enable dependent features."));
