@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.1.0
+
+### Quality of Life
+- Removed a redundant error message regarding Homebrewery version compatability.
+### EasySettings
+- Added options for Race and Class names to `Override Default with Character...` and re-ordered options to be alphabetical, bar `None` which stays at the top.
+### Commands
+### Config
+
 ## 1.0.2
 
 ### Commands

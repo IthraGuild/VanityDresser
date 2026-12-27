@@ -8,6 +8,10 @@
 #### General
 - Once an outfit is saved, the respective items are no longer required to load said outfit. Not even Illusion Stones!
 
+- Items in an outfit are saved by internal names, so changes to item names may break outfits.
+
+- When loading an outfit, unfound items leave their respective slots as-is.
+
 #### Naming
 - Names can contain any character you can enter into the chat box. Of note, double quotations (`""`) are used by CommandLib to group contents into a single argument (otherwise whitespace separated), so you can't pass them into an argument.
 
@@ -99,7 +103,7 @@
 
 - `Override Default with Character...` *(Dropdown)*\
   Overrides `Default Wardrobe` to be certain data from your current character, effectively creating character specific wardrobes.\
-  ***Options:*** `None` *(disable override)*, `Slot`, `Name`.
+  ***Options:*** `None` *(disable override)*, `Class`, `Name`, `Race`, `Slot`.
 
 - `Always Use Default Wardrobe` *(Toggle)*\
   Removes `"optional:wardrobe"` from all commands, forcing the use of `Default Wardrobe`.
