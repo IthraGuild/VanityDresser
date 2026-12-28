@@ -5,6 +5,7 @@
 ### Quality of Life
 - HB dye slot default behavior now saves HB slots.
 - Rewrote HB dye slot optimization to only skip slots that match the main dye.
+- Rewrote dye application code to account for modded dye desync bug.
 - Loading an outfit now triggers a character save.
 - Nearest match now calculates Levenshtein distance as a backup method; typos can produce results now.
 - Revised nearest match explanations to be more succinct.

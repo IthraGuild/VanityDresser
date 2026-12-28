@@ -205,19 +205,60 @@ internal static class StorageHelper
         }
         
         //Apply dye
+        var visual = Player._mainPlayer._pVisual; //For  S P A R K L E S
         var dye = (ScriptableArmorDye)(GameManager._current.Locate_Item(vanityData.Dye));
         if (dye)
         {
-            VanityDresser.Log.LogDebug($"Applying {dye._itemName}...");
             //Applies the dye
+            VanityDresser.Log.LogDebug($"Applying {dye._itemName}...");
             dye.Use_Consumable(Player._mainPlayer._statusEntity);
+            
             //Syncs usage as client
-            Player._mainPlayer._pInventory.Cmd_UseConsumable(new ItemData{_itemName = vanityData.Dye});
+            var vanillaWay = Player._mainPlayer._statusEntity.isServer || !VanityDresser.HomebreweryPresent;
+            var inventory = Player._mainPlayer._pInventory; //For  S P L A S H
+            if (vanillaWay)
+            {
+                //User is host or dealing with vanilla dye indexes, so this will work fine
+                VanityDresser.Log.LogDebug("User is Host or no Homebrewery, sending dye the vanilla way...");
+                inventory.Cmd_UseConsumable(new ItemData{_itemName = dye._itemName});
+                //Performs the most important part:  S P A R K L E S
+                VanityDresser.Log.LogDebug("Creating  S P A R K L E S ...");
+                visual.Cmd_VanitySparkleEffect();
+            }
+            else
+            {
+                //Dye indexes can mismatch between host and client and host has authority,
+                //so force correct and send own dye index. HB handles the actual colors.
+                VanityDresser.Log.LogDebug("User is Client and Homebrewery present, forcefully setting dye index...");
+                var appearanceStruct = visual._playerAppearanceStruct;
+                for (var index = 0; index < GameManager._current._statLogics._armorDyes.Length; ++index)
+                {
+                    if (GameManager._current._statLogics._armorDyes[index] != dye)
+                    {
+                        continue;
+                    }
+
+                    appearanceStruct._dyeIndex = index;
+                    break;
+                }
+                //This sends the new dye index and invokes  S P A R K L E S
+                VanityDresser.Log.LogDebug("Sending updated dye index...");
+                visual.Cmd_SendNew_PlayerAppearanceStruct(appearanceStruct);
+                //This plays the dye splash FX, but only locally, unfortunately
+                VanityDresser.Log.LogDebug("Making a  S P L A S H ...");
+                inventory.Spawn_ConsumableObject(Player._mainPlayer, dye._itemName);
+            }
+        }
+        else
+        {
+            //Performs the most important part:  S P A R K L E S
+            VanityDresser.Log.LogDebug("Creating  S P A R K L E S ...");
+            visual.Cmd_VanitySparkleEffect();
         }
         
-        //Apply HB dye slots
         if (VanityDresser.HomebreweryPresent)
         {
+            //Apply HB dye slots
             VanityDresser.Log.LogDebug("Applying HB dye slots...");
             ApplyHomebreweryDyeInfo(vanityData);
         }
@@ -226,9 +267,6 @@ internal static class StorageHelper
         //Not needed if the inventory isn't open but also not harmful either
         VanityDresser.Log.LogDebug("Refreshing inventory icons...");
         TabMenu._current._itemCell.Refresh_EquipCells();
-        //Performs the most important part:  S P A R K L E S
-        VanityDresser.Log.LogDebug("Creating sparkles...");
-        Player._mainPlayer._pEquipment._pVisual.Cmd_VanitySparkleEffect();
         //Syncs the changed vanity struct with other players
         VanityDresser.Log.LogDebug("Syncing vanity struct...");
         Player._mainPlayer._pEquipment.Init_SendVanityStruct();
@@ -240,34 +278,34 @@ internal static class StorageHelper
     private static void ApplyHomebreweryDyeInfo(VanityOutfit vanityData)
     {
         var anySlotDyed = false;
+        var baseDye = 
+            GameManager._current._statLogics._armorDyes[Player._mainPlayer._pVisual._playerAppearanceStruct._dyeIndex]
+                ._dyeParams;
+        
         if (vanityData.HelmDye != null)
         {
-            CharDisplayManager._local.SetSlotDye(FolderType.Helm, 
-                vanityData.HelmDye.DyeInfo 
-                ?? Player._mainPlayer._pVisual._playerRaceModel._equipDisplay._setArmorDye._dyeParams);
+            CharDisplayManager._local.SetSlotDye(FolderType.Helm, vanityData.HelmDye.DyeInfo ?? baseDye);
             anySlotDyed = true;
         }
+        
         if (vanityData.ChestDye != null)
         {
-            CharDisplayManager._local.SetSlotDye(FolderType.Chestpiece, 
-                vanityData.ChestDye.DyeInfo 
-                ?? Player._mainPlayer._pVisual._playerRaceModel._equipDisplay._setArmorDye._dyeParams);
+            CharDisplayManager._local.SetSlotDye(FolderType.Chestpiece, vanityData.ChestDye.DyeInfo ?? baseDye);
             anySlotDyed = true;
         }
+        
         if (vanityData.LeggingsDye != null)
         {
-            CharDisplayManager._local.SetSlotDye(FolderType.Leggings, 
-                vanityData.LeggingsDye.DyeInfo 
-                ?? Player._mainPlayer._pVisual._playerRaceModel._equipDisplay._setArmorDye._dyeParams);
+            CharDisplayManager._local.SetSlotDye(FolderType.Leggings, vanityData.LeggingsDye.DyeInfo ?? baseDye);
             anySlotDyed = true;
         }
+        
         if (vanityData.CapeDye != null)
         {
-            CharDisplayManager._local.SetSlotDye(FolderType.Cape, 
-                vanityData.CapeDye.DyeInfo 
-                ?? Player._mainPlayer._pVisual._playerRaceModel._equipDisplay._setArmorDye._dyeParams);
+            CharDisplayManager._local.SetSlotDye(FolderType.Cape, vanityData.CapeDye.DyeInfo ?? baseDye);
             anySlotDyed = true;
         }
+        
         if(anySlotDyed)
         {
             CT.AllDyesOut();

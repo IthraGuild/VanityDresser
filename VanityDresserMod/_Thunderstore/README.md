@@ -45,6 +45,9 @@
 - Chat messages are in yellow, with cyan highlighting for key information, and red for errors. Additional information is logged to the BepInEx console.
 
 - By default, outfit and wardrobe names are displayed in cyan. This can be changed with `Color of Outfit Names` and `Color of Wardrobe Names` in the settings.
+
+#### Desync
+- Due to how modded dyes are handled between vanilla & Homebrewery, used dyes can produce the right color but equip the wrong item (see equipped dye icon). Care has been taken to mitigate this bug, but an outfit's main dye can still be saved incorrectly if done in multiplayer as a client; this can cause unexpected colors when loading an outfit with undye properties or explicitly no saved HB slot dyes.
 </details>
 
 ---
