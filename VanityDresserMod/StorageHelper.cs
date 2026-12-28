@@ -3,6 +3,7 @@ using BepInEx;
 using Homebrewery;
 using Homebrewery.Code.Component;
 using Homebrewery.Code.Enums;
+using Fastenshtein;
 
 namespace VanityDresser;
 
@@ -61,9 +62,29 @@ internal static class StorageHelper
             return [];
         }
         
-        return (from n in names.Where(n => n.Contains(name, comparison))
-                orderby n.Length
-                select n).ToList();
+        names.Sort(StringComparer.FromComparison(comparison));
+        
+        var matches = (from n in names.Where(n => n.Contains(name, comparison)) 
+            orderby n.Length 
+            select n).ToList();
+        if (matches.Count > 0)
+        {
+            return matches;
+        }
+
+        List<Tuple<int, string>> leven = [];
+        foreach (var n in names)
+        {
+            var dist = AutoCompleteLevenshtein.Distance(name, n);
+            VanityDresser.Log.LogDebug($"LevenshteinDistance: {name} -> {n} = {dist}");
+            if (dist > VanityDresser.MaxEditDistance.Value)
+            {
+                continue;
+            }
+            leven.Add(new Tuple<int, string>(dist, n));
+        }
+        
+        return (from n in leven orderby n.Item1 select n.Item2).ToList();
     }
     
     //match is ref instead of out because we want to leave the value as-is on failure

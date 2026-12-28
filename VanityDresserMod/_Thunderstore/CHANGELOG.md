@@ -3,17 +3,19 @@
 ## 1.1.0
 
 ### Quality of Life
-- Removed a redundant error message regarding Homebrewery version compatability.
-- Refactored HB upgrade script conditionals.
-- Loading an outfit now triggers a character save.
-- Revised nearest match explanations to be more succinct.
 - HB dye slot default behavior now saves HB slots.
 - Rewrote HB dye slot optimization to only skip slots that match the main dye.
+- Loading an outfit now triggers a character save.
+- Nearest match now calculates Levenshtein distance as a backup method; typos can produce results now.
+- Revised nearest match explanations to be more succinct.
 - Formatting tweaks to ReadMe.
+- Removed a redundant error message regarding Homebrewery version compatability.
+- Refactored HB upgrade script conditionals.
 ### EasySettings
 - Moved settings to a dedicated tab.
 - Added options for Race and Class names to `Override Default with Character...` and re-ordered options to be alphabetical, bar `None` which stays at the top.
 - Added `Nearest Match Length` setting, which determines the minimum string length to perform nearest matches on.
+- Added `Secondary Match Distance` setting, which determines the maximum Levenshtein distance for the secondary nearest match method.
 ### Commands
 - `/vd list` now takes an optional outfit argument, showing nearest match results when provided.
 - `/vd listwardrobe` now takes an optional wardrobe argument, showing nearest match results when provided.

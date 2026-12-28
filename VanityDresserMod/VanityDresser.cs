@@ -30,6 +30,7 @@ public class VanityDresser : BaseUnityPlugin
     internal static ConfigEntry<Formatting> JsonFormatting = null!;
     internal static ConfigEntry<bool> SaveOnLoad = null!;
     internal static ConfigEntry<int> NearestMatchTrigger = null!;
+    internal static ConfigEntry<int> MaxEditDistance = null!;
     
     internal static bool HomebreweryPresent;
     private static readonly Version MinSupportedHb = new(4, 7, 42);
@@ -98,6 +99,11 @@ public class VanityDresser : BaseUnityPlugin
             "NearestMatchTrigger", 
             3, 
             new ConfigDescription("Determines the minimum string length needed to trigger nearest match results.", 
+                new AcceptableValueRange<int>(1,10)));
+        MaxEditDistance = Config.Bind("NearestMatch", 
+            "LevenshteinDistance", 
+            2, 
+            new ConfigDescription("Determines the maximum Levenshtein distance allowed for secondary nearest match.", 
                 new AcceptableValueRange<int>(1,10)));
         
         Debug.Log($"{ModInfo.NAME} constructed!");
@@ -197,6 +203,7 @@ public class VanityDresser : BaseUnityPlugin
                 _toggleSyntax = tab.AddToggle("Toggle Wardrobe First Syntax", WardrobeFirst).Root.gameObject;
                 tab.AddToggle("Invert Empty/Hidden Slot Behavior", InvertEmptyHidden);
                 tab.AddAdvancedSlider("Nearest Match Length", NearestMatchTrigger);
+                tab.AddAdvancedSlider("Secondary Match Distance", MaxEditDistance);
                 _hbHBitField = tab.AddDropdown("Homebrewery Dye HBit Field Order", 
                     HbDyeHBitFieldOrder).Root.gameObject;
                 tab.AddHeader("Accessibility / Customization");

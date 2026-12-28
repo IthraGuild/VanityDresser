@@ -39,7 +39,7 @@
 
 - By default, empty vanity slots will not be loaded (leaves slot unchanged), while hidden vanity slots will clear their respective slot on load (removes the illusion). `Invert Empty/Hidden Slot Behavior` in the settings changes this behavior. Note: The slot *behavior* is saved to outfits, *not* empty/hidden state; the toggle only affects how outfits are saved, not how they're loaded.
 
-- By default, nearest match is performed on arguments of 3 characters or longer in commands that support it. This value can be adjusted with the setting `Nearest Match Length`.
+- By default, nearest match is performed on arguments of 3 characters or longer in commands that support it. This value can be adjusted with the setting `Nearest Match Length`. If the primary method of nearest match turns up nothing, a secondary method using the Levenshtein distance calculated between strings is used instead. By default, the cutoff is a distance of 2 or less. This can be adjusted with the `Secondary Match Distance` setting.
 
 #### Text Coloration
 - Chat messages are in yellow, with cyan highlighting for key information, and red for errors. Additional information is logged to the BepInEx console.
@@ -127,10 +127,16 @@
 - `Invert Empty/Hidden Slot Behavior` *(Toggle)*\
   Swaps the behavior of empty and hidden vanity slots when saving outfits. While enabled, empty slots will clear the slot on load while hidden slots will leave it as-is. Only affects how outfits are saved, not how they're loaded; this toggle has no effect on existing outfit behavior.
 
+<!-- -->
 - `Nearest Match Length` *(AdvancedSlider)*\
   Sets the minimum length needed for nearest match to be performed. Strings below this length are only tested for exact matches.\
   ***Range:*** 1 - 10
 
+- `Secondary Match Distance` *(AdvancedSlider)*\
+  Sets the maximum Levenshtein distance allowed for the secondary nearest match method. Strings further than this value from the term to match are not considered.\
+  ***Range:*** 1 - 10
+
+<!-- -->
 - `Homebrewery Dye HBit Field Order` *(Dropdown)*\
   Changes which slot each hbit corresponds to for `"optional:saveHBDye(hbitField)"`. This setting is hidden when Homebrewery is not detected.\
   ***Options:*** `HeCpChLg`, `HeChCpLg`, `HeChLgCp`.\
