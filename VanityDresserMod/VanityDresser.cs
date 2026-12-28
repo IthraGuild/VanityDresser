@@ -32,6 +32,9 @@ public class VanityDresser : BaseUnityPlugin
     internal static ConfigEntry<int> NearestMatchTrigger = null!;
     
     internal static bool HomebreweryPresent;
+    private static readonly Version MinSupportedHb = new(4, 7, 42);
+    private static readonly Version MaxSupportedHb = new(4, 7, 64);
+    private static readonly Version BreakingHb = new(4, 7, 65);
     
     private readonly Commands _command = new();
     private GameObject _toggleSyntax = null!;
@@ -117,11 +120,12 @@ public class VanityDresser : BaseUnityPlugin
         HomebreweryPresent = false;
         if (Chainloader.PluginInfos.TryGetValue("Homebrewery", out var homebrewery))
         {
-            var previousVersion = new Version(_homebreweryVersion.Value).Major;
-            if (homebrewery.Metadata.Version.Major == 4)
+            var previousVersion = new Version(_homebreweryVersion.Value);
+            if (MinSupportedHb <= homebrewery.Metadata.Version 
+                && homebrewery.Metadata.Version <= MaxSupportedHb)
             {
                 HomebreweryPresent = true;
-                if (previousVersion > 4)
+                if (previousVersion >= BreakingHb)
                 {
                     Log.LogError($"Homebrewery downgraded to V{homebrewery.Metadata.Version}, " +
                                  $"outfit data for modded items will be in incorrect format!");
@@ -130,11 +134,11 @@ public class VanityDresser : BaseUnityPlugin
             else
             {
                 Log.LogError($"Homebrewery V{homebrewery.Metadata.Version} is unsupported by the current version! " +
-                             (homebrewery.Metadata.Version.Major > 4 
+                             (homebrewery.Metadata.Version > MaxSupportedHb 
                                  ? "Disabling Homebrewery dependent features until this mod is updated." 
-                                 : "Upgrade Homebrewery to V4 to enable dependent features."));
-                if (previousVersion == 4
-                    && homebrewery.Metadata.Version.Major > 4)
+                                 : $"Upgrade Homebrewery to V{MinSupportedHb} to enable dependent features."));
+                if (previousVersion < BreakingHb
+                    && homebrewery.Metadata.Version >= BreakingHb)
                 {
                     _command.Data.UpdateToHomebreweryV5();
                 }

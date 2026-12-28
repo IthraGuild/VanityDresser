@@ -8,10 +8,12 @@
 #### General
 - Once an outfit is saved, the respective items are no longer required to load said outfit. Not even Illusion Stones!
 
+<!-- -->
 - Items in an outfit are saved by internal names, so changes to item names may break outfits!
 
 - When loading an outfit, unfound items leave their respective slots as-is.
 
+<!-- -->
 - Loading an outfit triggers a character save. This can be disabled in the config file (`Misc` > `SaveOnLoad`).
 
 #### Naming
@@ -22,12 +24,14 @@
 #### Optional Arguments
 - Current dyes (including HB slot dyes, if available) are saved to the outfit. This behavior can be overriden with optional arguments `"optional:saveDye(bitFlag)"` (`0` - `1`) and `"optional:saveHBDye(hbitField)"` (`0000` - `1111`) on commands that support them.
 
+<!-- -->
 - When `"optional:wardrobe"` is not provided to a command, `Default Wardrobe` from the settings is implicitly provided instead.
 
 - When `"optional:saveDye(bitFlag)"` is not provided to a command, `1` is implicitly provided.
 
 - When `"optional:saveHBDye(hbitField)"` is not provided to a command, its hbits are implicitly set to `1111`, which saves all HB slot dyes. Each hbit corresponds to a different HB slot dye: (left-to-right) Helm, Chest, Leggings, Cape. This order can be changed with `Homebrewery Dye HBit Field Order` in the settings. HBits support values of `1`, `0`, and `x`/`X`.
 
+<!-- -->
 - `"optional:saveDye(bitFlag)"` and `"optional:saveHBDye(hbitField)"` can be provided in either order, due to their signatures being unique.
 
 #### Defaults
@@ -70,10 +74,12 @@
   Saves your current vanity slots and dye to an existing outfit, overwriting its current contents.\
   ***Aliases:*** `upd`, `overwrite`, `rewrite`, `redo`.
 
+<!-- -->
 - `/vd rename "outfitFrom" "optional:wardrobeFrom" "outfitTo" "optional:wardrobeTo"`\
   Renames "outfitFrom" to "outfitTo". For 3 arguments: "outfitFrom" in "wardrobeFrom" is renamed to "outfitTo". For 4 arguments: "outfitFrom" in "wardrobeFrom" is renamed to "outfitTo" and moved to "wardrobeTo".\
   ***Aliases:*** `rnm`, `move`.
 
+<!-- -->
 - `/vd renameWardrobe "wardrobeFrom" "wardrobeTo"`\
   Renames "wardrobeFrom" to "wardrobeTo". If "wardrobeTo" exists, "wardrobeFrom" is merged into "wardrobeTo" and "wardrobeTo"'s name is updated.\
   ***Aliases:*** `rnw`, `renameWdr`, `migrate`, `merge`.
@@ -83,10 +89,12 @@
   Lists all saved outfits within a given wardrobe, comma separated. Providing "outfit" in addition to "wardrobe" shows results for nearest match. "wardrobe" can be nearest matched.\
   ***Aliases:*** `lst`, `browse`.
 
+<!-- -->
 - `/vd listall`\
   Lists all saved outfits by wardrobe, as if you called `/vd list` for every wardrobe.\
   ***Aliases:*** `lsa`, `browseAll`.
 
+<!-- -->
 - `/vd listwardrobe "optional:wardrobe"`\
   Lists all wardrobes in save data, comma separated. Providing "wardrobe" shows results for nearest match. Ignores `Default Wardrobe`.\
   ***Aliases:*** `lsw`, `listWdr`, `listWardrobes`, `browseWdr`, `browseWardrobe`, `browseWardrobes`.
@@ -144,11 +152,11 @@
   - `null` "DyeInfo" undyes the slot on load.
   - `JsonFormatting` in the config file can change the JSON file's formatting.
   - When "SlotDye" and "Dye" having matching color parameters, "SlotDye" is set to `null`.
-<!-- -->
 
+<!-- -->
 - There is no limit to the number of outfits or wardrobes saved.
-<!-- -->
 
+<!-- -->
 - JSON is read once on game launch, then each time you invoke `/vd reload`.\
   It is written to with each call of `/vd save`, `/vd delete`, `/vd update`, `/vd rename`, `/vd renameWardrobe`.
 </details>
@@ -157,12 +165,12 @@
 ## Mod Compatibility
 <img src="https://gcdn.thunderstore.io/live/repository/icons/BepInEx-BepInExPack-5.4.2100.png" width="32"/> [BepInEx](https://thunderstore.io/c/atlyss/p/BepInEx/BepInExPack/): Allows modding. **\[REQUIRED\]**\
 <img src="https://gcdn.thunderstore.io/live/repository/icons/Soggy_Pancake-AtlyssCommandLib-0.0.8.png" width="32"/> [AtlyssCommandLib](https://thunderstore.io/c/atlyss/p/Soggy_Pancake/AtlyssCommandLib/): Enables chat commands. **\[REQUIRED\]**
-<!-- -->
 
+<!-- -->
 <img src="https://gcdn.thunderstore.io/live/repository/icons/Nessie-EasySettings-1.2.1.png" width="32"/> [EasySettings](https://thunderstore.io/c/atlyss/p/Nessie/EasySettings/): Enables runtime modification of config settings through a menu. **\[OPTIONAL\]**\
 <img src="https://gcdn.thunderstore.io/live/repository/icons/Catman232-Homebrewery-4.7.42.png" width="32"/> [Homebrewery](https://thunderstore.io/c/atlyss/p/Catman232/Homebrewery/): Enables saving/loading of HB's per slot dyes. **\[OPTIONAL\]**
-<!-- -->
 
+<!-- -->
 <img src="https://ccdn.thunderstore.io/live/repository/icons/Tanuki-Tanuki_Atlyss-2.4.0.png" width="32"/> [Tanuki Atlyss](): Overrides AtlyssCommandLib's `/help` command. **\[CONFLICT\]**
 
 ---

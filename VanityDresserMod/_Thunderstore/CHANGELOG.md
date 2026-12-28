@@ -4,11 +4,12 @@
 
 ### Quality of Life
 - Removed a redundant error message regarding Homebrewery version compatability.
+- Refactored HB upgrade script conditionals.
 - Loading an outfit now triggers a character save.
 - Revised nearest match explanations to be more succinct.
 - HB dye slot default behavior now saves HB slots.
 - Rewrote HB dye slot optimization to only skip slots that match the main dye.
-- Formatting tweaks to Save Data, Mod Compatability and Credits.
+- Formatting tweaks to ReadMe.
 ### EasySettings
 - Moved settings to a dedicated tab.
 - Added options for Race and Class names to `Override Default with Character...` and re-ordered options to be alphabetical, bar `None` which stays at the top.
