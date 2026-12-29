@@ -20,7 +20,8 @@ internal static class CommandsHelper
         "use"];
     internal const string CmdDelete = "delete";
     internal static readonly string[] CmdDeleteAlias = 
-        ["del", 
+        ["del",
+        "rmv",
         "remove", 
         "burn"];
     internal const string CmdUpdate = "update";
@@ -42,11 +43,13 @@ internal static class CommandsHelper
     internal const string CmdList = "list";
     internal static readonly string[] CmdListAlias = 
         ["lst", 
-        "browse"];
+        "browse",
+        "search"];
     internal const string CmdListAll = "listAll";
     internal static readonly string[] CmdListAllAlias = 
         ["lsa", 
-        "browseAll"];
+        "browseAll",
+        "searchAll"];
     internal const string CmdListWardrobe = "listWardrobe";
     internal static readonly string[] CmdListWardrobeAlias =
         ["lsw",
@@ -54,7 +57,10 @@ internal static class CommandsHelper
         "listWardrobes",
         "browseWdr",
         "browseWardrobe",
-        "browseWardrobes"];
+        "browseWardrobes",
+        "searchWdr",
+        "searchWardrobe",
+        "searchWardrobes"];
     internal const string CmdReload = "reload";
     internal static readonly string[] CmdReloadAlias = 
         ["rld", 
@@ -125,17 +131,18 @@ internal static class CommandsHelper
     internal const string TermWardrobe = "\"wardrobe\"";
     internal const string TermOptionalWardrobe = "\"optional:wardrobe\"";
     internal const string TermOutfit = "\"outfit\"";
+    internal const string TermOptionalOutfit = "\"optional:outfit\"";
     private const string TermOptionalBitFlag = "\"optional:saveDye(bitFlag)\"";
     internal const string TermOptionalHBitField = "\"optional:saveHBDye(hbitField)\"";
 
     private static string PhraseOptionalFlags(string? bitFlag, string? bitField) => 
         $"{(bitFlag != null ? $" {bitFlag}" : string.Empty)}{(bitField != null ? $" {bitField}" : string.Empty)}";
     
-    private static string PhraseOptionalTerms(string outfit = TermOutfit, 
+    private static string PhraseOptionalTerms(bool wardrobeFirst, string outfit = TermOutfit, 
         string wardrobe = TermOptionalWardrobe,
         string? bitFlag = null,
         string? bitField = null) => 
-        VanityDresser.WardrobeFirst.Value 
+        wardrobeFirst
             ? ClrTxt($"{(VanityDresser.AlwaysUseDefault.Value ? string.Empty : $"{wardrobe} ")}{outfit}" +
                      $"{PhraseOptionalFlags(bitFlag, bitField)}", ClrHnt)
             : ClrTxt($"{outfit}{(VanityDresser.AlwaysUseDefault.Value ? string.Empty : $" {wardrobe}")}" +
@@ -143,21 +150,32 @@ internal static class CommandsHelper
     
     internal static string PhraseCommandUsage(string command, bool hasFlags = false) => 
         $"{ClrTxt($"{TermUsage}{CmdRoot} {command}", ClrMsg)} {(hasFlags 
-            ? PhraseOptionalTerms(TermOutfit, 
+            ? PhraseOptionalTerms(VanityDresser.WardrobeFirst.Value,
+            TermOutfit, 
             TermOptionalWardrobe, 
             TermOptionalBitFlag, 
             VanityDresser.HomebreweryPresent 
                 ? TermOptionalHBitField 
                 : null) 
-            : PhraseOptionalTerms())}";
+            : PhraseOptionalTerms(VanityDresser.WardrobeFirst.Value))}";
     
     internal static string PhraseRenameUsage => 
         $"{ClrTxt($"{TermUsage}{CmdRoot} {CmdRename}", ClrMsg)} " +
-        $"{PhraseOptionalTerms("\"outfitFrom\"", "\"optional:wardrobeFrom\"")} " +
-        $"{PhraseOptionalTerms("\"outfitTo\"", "\"optional:wardrobeTo\"")}";
+        $"{PhraseOptionalTerms(VanityDresser.WardrobeFirst.Value, 
+            "\"outfitFrom\"", 
+            "\"optional:wardrobeFrom\"")} " +
+        $"{PhraseOptionalTerms(VanityDresser.WardrobeFirst.Value, 
+            "\"outfitTo\"", 
+            "\"optional:wardrobeTo\"")}";
     
     internal static string PhraseListUsage => 
-        $"{ClrTxt($"{TermUsage}{CmdRoot} {CmdList}", ClrMsg)} {ClrTxt(TermOptionalWardrobe, ClrHnt)}";
+        $"{ClrTxt($"{TermUsage}{CmdRoot} {CmdList}", ClrMsg)} " +
+        $"{PhraseOptionalTerms(true, TermOptionalOutfit)}";
+
+    internal static string PhraseListWardrobeUsage =>
+        $"{ClrTxt($"{TermUsage}{CmdRoot} {CmdListWardrobe}" + 
+                  $"{(VanityDresser.AlwaysUseDefault.Value ? string.Empty : $" {TermOptionalWardrobe}")}", 
+            ClrMsg)}";
     
     //Error reporting
 

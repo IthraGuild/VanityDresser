@@ -47,35 +47,63 @@ internal class VanityOutfit
         
         if (VanityDresser.HomebreweryPresent)
         {
-            //Don't save HB info if not specified
-            //Prevents redundant set while cutting down file size
-            GetHomebrewerySlotDyeInfo(saveHbDye ?? new HomebrewerySlotDyeState(false));
+            GetHomebrewerySlotDyeInfo(saveHbDye ?? new HomebrewerySlotDyeState(saveDye));
         }
+    }
+
+    private static bool DyeParamsEqual(ScriptableArmorDye? dye1, HomebrewerySlotDyeInfo? dye2)
+    {
+        return dye1 != null 
+               && dye1._dyeParams != null
+               && dye2 != null 
+               && dye2.DyeInfo != null
+               && dye1._dyeParams._brightness.Equals(dye2.DyeInfo._brightness) 
+               && dye1._dyeParams._contrast.Equals(dye2.DyeInfo._contrast) 
+               && dye1._dyeParams._hue.Equals(dye2.DyeInfo._hue) 
+               && dye1._dyeParams._saturation.Equals(dye2.DyeInfo._saturation);
     }
 
     private void GetHomebrewerySlotDyeInfo(HomebrewerySlotDyeState flags)
     {
-        //Don't save HB info if slot is UnDye while main dye is saved
+        //Don't save HB info if slot is UnDye while main dye is saved or if dye params match main's
         //Prevents redundant set while cutting down file size
+        ScriptableArmorDye? dye = (ScriptableArmorDye)(GameManager._current.Locate_Item(Dye));
         if (flags.Helm == HbDye.Dye 
             || (flags.Helm == HbDye.UnDye && Dye == string.Empty))
         {
             HelmDye = new HomebrewerySlotDyeInfo(Slots.Helm, flags.Helm);
+            //Prevent double setting the dye value
+            if (DyeParamsEqual(dye, HelmDye))
+            {
+                HelmDye = null;
+            }
         }
         if (flags.Chest == HbDye.Dye
             || (flags.Chest == HbDye.UnDye && Dye == string.Empty))
         {
             ChestDye = new HomebrewerySlotDyeInfo(Slots.Chest, flags.Chest);
+            if (DyeParamsEqual(dye, ChestDye))
+            {
+                ChestDye = null;
+            }
         }
         if (flags.Leggings == HbDye.Dye
             || (flags.Leggings == HbDye.UnDye && Dye == string.Empty))
         {
             LeggingsDye = new HomebrewerySlotDyeInfo(Slots.Leggings, flags.Leggings);
+            if (DyeParamsEqual(dye, LeggingsDye))
+            {
+                LeggingsDye = null;
+            }
         }
         if (flags.Cape == HbDye.Dye
             || (flags.Cape == HbDye.UnDye && Dye == string.Empty))
         {
             CapeDye = new HomebrewerySlotDyeInfo(Slots.Cape, flags.Cape);
+            if (DyeParamsEqual(dye, CapeDye))
+            {
+                CapeDye = null;
+            }
         }
     }
 

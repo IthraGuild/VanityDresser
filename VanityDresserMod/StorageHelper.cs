@@ -3,6 +3,7 @@ using BepInEx;
 using Homebrewery;
 using Homebrewery.Code.Component;
 using Homebrewery.Code.Enums;
+using Fastenshtein;
 
 namespace VanityDresser;
 
@@ -36,37 +37,68 @@ internal static class StorageHelper
         (ProfileDataManager._current.SelectedFileIndex+1).ToString();
     private static string GetCurrentCharacterName =>
         Player._mainPlayer._nickname;
+    private static string GetCurrentCharacterRace =>
+        Player._mainPlayer._pVisual._playerAppearanceStruct._setRaceTag;
+    private static string GetCurrentCharacterClass => Player._mainPlayer._pStats._syncClass == string.Empty
+        ? GameManager._current._statLogics._emptyClassName
+        : Player._mainPlayer._pStats._syncClassTier > 0
+        ? Player._mainPlayer._pStats._class._playerClassTiers[Player._mainPlayer._pStats._syncClassTier-1]._classTierName
+        : Player._mainPlayer._pStats._class._className;
     internal static string GetDefaultWardrobe => VanityDresser.DefaultWardrobeOverride.Value switch
     {
+        DefaultWardrobeOverrides.Class => GetCurrentCharacterClass,
         DefaultWardrobeOverrides.Name => GetCurrentCharacterName,
+        DefaultWardrobeOverrides.Race => GetCurrentCharacterRace,
         DefaultWardrobeOverrides.Slot => GetCurrentCharacterSlot,
         _ => VanityDresser.DefaultWardrobe.Value
     };
 
     //Utility
     
+    internal static List<string> GetNearestMatches(string name, List<string> names, StringComparison comparison)
+    {
+        if (name.Length < VanityDresser.NearestMatchTrigger.Value)
+        {
+            return [];
+        }
+        
+        names.Sort(StringComparer.FromComparison(comparison));
+        
+        var matches = (from n in names.Where(n => n.Contains(name, comparison)) 
+            orderby n.Length 
+            select n).ToList();
+        if (matches.Count > 0)
+        {
+            return matches;
+        }
+
+        List<Tuple<int, string>> leven = [];
+        foreach (var n in names)
+        {
+            var dist = AutoCompleteLevenshtein.Distance(name, n);
+            VanityDresser.Log.LogDebug($"LevenshteinDistance: {name} -> {n} = {dist}");
+            if (dist > VanityDresser.MaxEditDistance.Value)
+            {
+                continue;
+            }
+            leven.Add(new Tuple<int, string>(dist, n));
+        }
+        
+        return (from n in leven orderby n.Item1 select n.Item2).ToList();
+    }
+    
     //match is ref instead of out because we want to leave the value as-is on failure
     internal static bool NearestMatch(string name, List<string> names, ref string match, 
         StringComparison comparison = DefaultStringComparison)
     {
-        if (name.Length < 3)
+        var cache = GetNearestMatches(name, names, comparison).FirstOrDefault();
+        if (cache == null)
         {
             return false;
         }
-        
-        var cache = match;
-        
-        match = (from n in names.Where(n => n.Contains(name, comparison))
-                orderby n.Length
-                select n)
-            .FirstOrDefault();
-        if (match != null)
-        {
-            return true;
-        }
 
         match = cache;
-        return false;
+        return true;
     }
     
     internal static void UpdateVanity(VanityOutfit vanityData)
@@ -173,19 +205,60 @@ internal static class StorageHelper
         }
         
         //Apply dye
+        var visual = Player._mainPlayer._pVisual; //For  S P A R K L E S
         var dye = (ScriptableArmorDye)(GameManager._current.Locate_Item(vanityData.Dye));
         if (dye)
         {
-            VanityDresser.Log.LogDebug($"Applying {dye._itemName}...");
             //Applies the dye
+            VanityDresser.Log.LogDebug($"Applying {dye._itemName}...");
             dye.Use_Consumable(Player._mainPlayer._statusEntity);
+            
             //Syncs usage as client
-            Player._mainPlayer._pInventory.Cmd_UseConsumable(new ItemData{_itemName = vanityData.Dye});
+            var vanillaWay = Player._mainPlayer._statusEntity.isServer || !VanityDresser.HomebreweryPresent;
+            var inventory = Player._mainPlayer._pInventory; //For  S P L A S H
+            if (vanillaWay)
+            {
+                //User is host or dealing with vanilla dye indexes, so this will work fine
+                VanityDresser.Log.LogDebug("User is Host or no Homebrewery, sending dye the vanilla way...");
+                inventory.Cmd_UseConsumable(new ItemData{_itemName = dye._itemName});
+                //Performs the most important part:  S P A R K L E S
+                VanityDresser.Log.LogDebug("Creating  S P A R K L E S ...");
+                visual.Cmd_VanitySparkleEffect();
+            }
+            else
+            {
+                //Dye indexes can mismatch between host and client and host has authority,
+                //so force correct and send own dye index. HB handles the actual colors.
+                VanityDresser.Log.LogDebug("User is Client and Homebrewery present, forcefully setting dye index...");
+                var appearanceStruct = visual._playerAppearanceStruct;
+                for (var index = 0; index < GameManager._current._statLogics._armorDyes.Length; ++index)
+                {
+                    if (GameManager._current._statLogics._armorDyes[index] != dye)
+                    {
+                        continue;
+                    }
+
+                    appearanceStruct._dyeIndex = index;
+                    break;
+                }
+                //This sends the new dye index and invokes  S P A R K L E S
+                VanityDresser.Log.LogDebug("Sending updated dye index...");
+                visual.Cmd_SendNew_PlayerAppearanceStruct(appearanceStruct);
+                //This plays the dye splash FX, but only locally, unfortunately
+                VanityDresser.Log.LogDebug("Making a  S P L A S H ...");
+                inventory.Spawn_ConsumableObject(Player._mainPlayer, dye._itemName);
+            }
+        }
+        else
+        {
+            //Performs the most important part:  S P A R K L E S
+            VanityDresser.Log.LogDebug("Creating  S P A R K L E S ...");
+            visual.Cmd_VanitySparkleEffect();
         }
         
-        //Apply HB dye slots
         if (VanityDresser.HomebreweryPresent)
         {
+            //Apply HB dye slots
             VanityDresser.Log.LogDebug("Applying HB dye slots...");
             ApplyHomebreweryDyeInfo(vanityData);
         }
@@ -194,9 +267,6 @@ internal static class StorageHelper
         //Not needed if the inventory isn't open but also not harmful either
         VanityDresser.Log.LogDebug("Refreshing inventory icons...");
         TabMenu._current._itemCell.Refresh_EquipCells();
-        //Performs the most important part:  S P A R K L E S
-        VanityDresser.Log.LogDebug("Creating sparkles...");
-        Player._mainPlayer._pEquipment._pVisual.Cmd_VanitySparkleEffect();
         //Syncs the changed vanity struct with other players
         VanityDresser.Log.LogDebug("Syncing vanity struct...");
         Player._mainPlayer._pEquipment.Init_SendVanityStruct();
@@ -208,34 +278,34 @@ internal static class StorageHelper
     private static void ApplyHomebreweryDyeInfo(VanityOutfit vanityData)
     {
         var anySlotDyed = false;
+        var baseDye = 
+            GameManager._current._statLogics._armorDyes[Player._mainPlayer._pVisual._playerAppearanceStruct._dyeIndex]
+                ._dyeParams;
+        
         if (vanityData.HelmDye != null)
         {
-            CharDisplayManager._local.SetSlotDye(FolderType.Helm, 
-                vanityData.HelmDye.DyeInfo 
-                ?? Player._mainPlayer._pVisual._playerRaceModel._equipDisplay._setArmorDye._dyeParams);
+            CharDisplayManager._local.SetSlotDye(FolderType.Helm, vanityData.HelmDye.DyeInfo ?? baseDye);
             anySlotDyed = true;
         }
+        
         if (vanityData.ChestDye != null)
         {
-            CharDisplayManager._local.SetSlotDye(FolderType.Chestpiece, 
-                vanityData.ChestDye.DyeInfo 
-                ?? Player._mainPlayer._pVisual._playerRaceModel._equipDisplay._setArmorDye._dyeParams);
+            CharDisplayManager._local.SetSlotDye(FolderType.Chestpiece, vanityData.ChestDye.DyeInfo ?? baseDye);
             anySlotDyed = true;
         }
+        
         if (vanityData.LeggingsDye != null)
         {
-            CharDisplayManager._local.SetSlotDye(FolderType.Leggings, 
-                vanityData.LeggingsDye.DyeInfo 
-                ?? Player._mainPlayer._pVisual._playerRaceModel._equipDisplay._setArmorDye._dyeParams);
+            CharDisplayManager._local.SetSlotDye(FolderType.Leggings, vanityData.LeggingsDye.DyeInfo ?? baseDye);
             anySlotDyed = true;
         }
+        
         if (vanityData.CapeDye != null)
         {
-            CharDisplayManager._local.SetSlotDye(FolderType.Cape, 
-                vanityData.CapeDye.DyeInfo 
-                ?? Player._mainPlayer._pVisual._playerRaceModel._equipDisplay._setArmorDye._dyeParams);
+            CharDisplayManager._local.SetSlotDye(FolderType.Cape, vanityData.CapeDye.DyeInfo ?? baseDye);
             anySlotDyed = true;
         }
+        
         if(anySlotDyed)
         {
             CT.AllDyesOut();

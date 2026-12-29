@@ -1,5 +1,34 @@
 # Changelog
 
+## 1.1.0
+
+### Quality of Life
+- HB dye slot default behavior now matches saveDye's value.
+- Rewrote HB dye slot optimization to only skip slots that match the main dye.
+- Rewrote dye application code to account for modded dye desync bug.
+- Loading an outfit now triggers a character save.
+- Nearest match now calculates Levenshtein distance as a backup method; typos can produce results now.
+- Formatting tweaks to ReadMe.
+- Revised wording for nearest match and dye argument explanations.
+- Fixed missing link to Tanuki Atlyss.
+- Removed a redundant error message regarding Homebrewery version compatability.
+- Refactored HB upgrade script conditionals.
+### EasySettings
+- Moved settings to a dedicated tab.
+- Added options for Race and Class names to `Override Default with Character...` and re-ordered options to be alphabetical, bar `None` which stays at the top.
+- Added `Nearest Match Length` setting, which determines the minimum string length to perform nearest matches on.
+- Added `Secondary Match Distance` setting, which determines the maximum Levenshtein distance for the secondary nearest match method.
+### Commands
+- `/vd list` now takes an optional outfit argument, showing nearest match results when provided.
+- `/vd listALl` now takes an optional outfit argument, showing nearest match results when provided.
+- `/vd listWardrobe` now takes an optional wardrobe argument, showing nearest match results when provided.
+- Added `rmv` alias to `/vd delete`.
+- Added `search` alias to `/vd list`.
+- Added `searchAll` alias to `/vd listAll`.
+- Added `searchWdr`, `searchWardrobe`, `searchWardrobes` aliases to `/vd listWardrobe`.
+### Config
+- Added `SaveOnLoad` setting to disable new auto-save feature.
+
 ## 1.0.2
 
 ### Commands

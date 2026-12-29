@@ -28,8 +28,14 @@ public class VanityDresser : BaseUnityPlugin
     private static ConfigEntry<string> _homebreweryVersion = null!;
     internal static ConfigEntry<HbBitOrder> HbDyeHBitFieldOrder = null!;
     internal static ConfigEntry<Formatting> JsonFormatting = null!;
+    internal static ConfigEntry<bool> SaveOnLoad = null!;
+    internal static ConfigEntry<int> NearestMatchTrigger = null!;
+    internal static ConfigEntry<int> MaxEditDistance = null!;
     
     internal static bool HomebreweryPresent;
+    private static readonly Version MinSupportedHb = new(4, 7, 42);
+    private static readonly Version MaxSupportedHb = new(4, 7, 64);
+    private static readonly Version BreakingHb = new(4, 7, 65);
     
     private readonly Commands _command = new();
     private GameObject _toggleSyntax = null!;
@@ -85,6 +91,20 @@ public class VanityDresser : BaseUnityPlugin
             Formatting.Indented, 
             "Determines the formatting of the save data file. " +
             "Omitting formatting reduces file size at the cost of human readability.");
+        SaveOnLoad = Config.Bind("Misc", 
+            "SaveOnLoad", 
+            true, 
+            "When enabled, triggers a character save whenever an outfit is loaded.");
+        NearestMatchTrigger = Config.Bind("NearestMatch", 
+            "NearestMatchTrigger", 
+            3, 
+            new ConfigDescription("Determines the minimum string length needed to trigger nearest match results.", 
+                new AcceptableValueRange<int>(1,10)));
+        MaxEditDistance = Config.Bind("NearestMatch", 
+            "LevenshteinDistance", 
+            2, 
+            new ConfigDescription("Determines the maximum Levenshtein distance allowed for secondary nearest match.", 
+                new AcceptableValueRange<int>(1,10)));
         
         Debug.Log($"{ModInfo.NAME} constructed!");
     }
@@ -106,11 +126,12 @@ public class VanityDresser : BaseUnityPlugin
         HomebreweryPresent = false;
         if (Chainloader.PluginInfos.TryGetValue("Homebrewery", out var homebrewery))
         {
-            var previousVersion = new Version(_homebreweryVersion.Value).Major;
-            if (homebrewery.Metadata.Version.Major == 4)
+            var previousVersion = new Version(_homebreweryVersion.Value);
+            if (MinSupportedHb <= homebrewery.Metadata.Version 
+                && homebrewery.Metadata.Version <= MaxSupportedHb)
             {
                 HomebreweryPresent = true;
-                if (previousVersion > 4)
+                if (previousVersion >= BreakingHb)
                 {
                     Log.LogError($"Homebrewery downgraded to V{homebrewery.Metadata.Version}, " +
                                  $"outfit data for modded items will be in incorrect format!");
@@ -119,13 +140,11 @@ public class VanityDresser : BaseUnityPlugin
             else
             {
                 Log.LogError($"Homebrewery V{homebrewery.Metadata.Version} is unsupported by the current version! " +
-                             $"Upgrade Homebrewery to V4 to enable dependent features.");
-                Log.LogError($"Homebrewery V{homebrewery.Metadata.Version} is unsupported by the current version! " +
-                             (homebrewery.Metadata.Version.Major > 4 
+                             (homebrewery.Metadata.Version > MaxSupportedHb 
                                  ? "Disabling Homebrewery dependent features until this mod is updated." 
-                                 : "Upgrade Homebrewery to V4 to enable dependent features."));
-                if (previousVersion == 4
-                    && homebrewery.Metadata.Version.Major > 4)
+                                 : $"Upgrade Homebrewery to V{MinSupportedHb} to enable dependent features."));
+                if (previousVersion < BreakingHb
+                    && homebrewery.Metadata.Version >= BreakingHb)
                 {
                     _command.Data.UpdateToHomebreweryV5();
                 }
@@ -175,15 +194,19 @@ public class VanityDresser : BaseUnityPlugin
         {
             Settings.OnInitialized.AddListener(() =>
             {
-                var tab = Settings.ModTab;
-                tab.AddHeader(ModInfo.GUID);
+                var tab = Settings.GetOrAddCustomTab("Vanity Dresser");
+                tab.AddHeader("Default Wardrobe");
                 tab.AddTextField("Default Wardrobe", DefaultWardrobe, "Wardrobe...");
                 tab.AddDropdown("Override Default with Character...", DefaultWardrobeOverride);
                 tab.AddToggle("Always Use Default Wardrobe", AlwaysUseDefault);
+                tab.AddHeader("Behavior Options");
                 _toggleSyntax = tab.AddToggle("Toggle Wardrobe First Syntax", WardrobeFirst).Root.gameObject;
                 tab.AddToggle("Invert Empty/Hidden Slot Behavior", InvertEmptyHidden);
-                _hbHBitField = 
-                    tab.AddDropdown("Homebrewery Dye HBit Field Order", HbDyeHBitFieldOrder).Root.gameObject;
+                tab.AddAdvancedSlider("Nearest Match Length", NearestMatchTrigger);
+                tab.AddAdvancedSlider("Secondary Match Distance", MaxEditDistance);
+                _hbHBitField = tab.AddDropdown("Homebrewery Dye HBit Field Order", 
+                    HbDyeHBitFieldOrder).Root.gameObject;
+                tab.AddHeader("Accessibility / Customization");
                 tab.AddDropdown("Color of Wardrobe Names", WardrobeColor);
                 tab.AddDropdown("Color of Outfit Names", OutfitColor);
                 HideEasySetting();
