@@ -14,22 +14,23 @@
 - When loading an outfit, unfound items leave their respective slots as-is.
 
 <!-- -->
-- Loading an outfit triggers a character save. This can be disabled in the config file (`Misc` > `SaveOnLoad`).
+- Loading an outfit triggers a character save. This can be disabled in the config file (`Misc > SaveOnLoad`).
 
 #### Naming
 - Names can contain any character you can enter into the chat box. Of note, double quotations (`""`) are used by CommandLib to group contents into a single argument (otherwise whitespace separated), so you can't pass them into an argument.
 
-- Outfits within the same wardrobe cannot share a name. Commands will fail if you try to do so. Wardrobes are like folders for your outfits.
+- Outfits within the same wardrobe cannot share a name. Commands will fail if you try to do so.\
+  Wardrobes are like folders for your outfits.
 
 #### Optional Arguments
-- Current dyes (including HB slot dyes, if available) are saved to the outfit. This behavior can be overriden with optional arguments `"optional:saveDye(bitFlag)"` (`0` - `1`) and `"optional:saveHBDye(hbitField)"` (`0000` - `1111`) on commands that support them.
+- Outfits save the currently equipped dye *(including HB slot dyes, if available)*. This behavior can be overriden with optional arguments `"optional:saveDye(bitFlag)"` (`0` - `1`) and `"optional:saveHBDye(hbitField)"` (`0000` - `1111`) on commands that support them.
 
 <!-- -->
 - When `"optional:wardrobe"` is not provided to a command, `Default Wardrobe` from the settings is implicitly provided instead.
 
 - When `"optional:saveDye(bitFlag)"` is not provided to a command, `1` is implicitly provided.
 
-- When `"optional:saveHBDye(hbitField)"` is not provided to a command, its hbits are implicitly set to `1111`, which saves all HB slot dyes. Each hbit corresponds to a different HB slot dye: (left-to-right) Helm, Chest, Leggings, Cape. This order can be changed with `Homebrewery Dye HBit Field Order` in the settings. HBits support values of `1`, `0`, and `x`/`X`.
+- When `"optional:saveHBDye(hbitField)"` is not provided to a command, its hbits are implicitly set to match saveDye (`0000` or `1111`). Each hbit corresponds to a different HB slot dye: *(left-to-right)* Helm, Chest, Leggings, Cape. This order can be changed with `Homebrewery Dye HBit Field Order` in the settings. HBits support values of `0`, `1`, and `x`/`X`.
 
 <!-- -->
 - `"optional:saveDye(bitFlag)"` and `"optional:saveHBDye(hbitField)"` can be provided in either order, due to their signatures being unique.
@@ -37,7 +38,8 @@
 #### Defaults
 - By default, `Default Wardrobe` is overriden to be your current character's slot number, effectively creating character specific wardrobes. All wardrobes are accessible to all characters via `"optional:wardrobe"` arguments, except when `Always Use Default Wardrobe` is enabled in the settings.
 
-- By default, empty vanity slots will not be loaded (leaves slot unchanged), while hidden vanity slots will clear their respective slot on load (removes the illusion). `Invert Empty/Hidden Slot Behavior` in the settings changes this behavior. Note: The slot *behavior* is saved to outfits, *not* empty/hidden state; the toggle only affects how outfits are saved, not how they're loaded.
+- By default, empty vanity slots will not be loaded *(leaves slot unchanged)*, while hidden vanity slots will clear their respective slot on load *(removes the illusion)*. `Invert Empty/Hidden Slot Behavior` in the settings changes this behavior.\
+  Note: The slot *behavior* is saved to outfits, *not* empty/hidden state; the toggle only affects how outfits are *saved*, *not* how they're loaded.
 
 - By default, nearest match is performed on arguments of 3 characters or longer in commands that support it. This value can be adjusted with the setting `Nearest Match Length`. If the primary method of nearest match turns up nothing, a secondary method using the Levenshtein distance calculated between strings is used instead. By default, the cutoff is a distance of 2 or less. This can be adjusted with the `Secondary Match Distance` setting.
 
@@ -59,7 +61,11 @@
 
 #### Saving
 - `/vd save "outfit" "optional:wardrobe" "optional:saveDye(bitFlag)" "optional:saveHBDye(hbitField)"`\
-  Saves your current vanity slots and dye as "outfit" in "wardrobe". Will create "wardrobe" automatically. "saveDye" can be `1` or `0`, to save your current dye or not. "saveHBDye" is 4 hbits, each corresponding to a different HB slot dye: (left-to-right) Helm, Chest, Leggings, Cape. HBits can be `1`, `0`, or `x`/`X`, to save the slot's current dye, not, or to undye. "wardrobe" must be specified first for "saveDye" or "saveHBDye" to become accessible.\
+  Saves your current vanity slots and dye as "outfit" in "wardrobe". Will create "wardrobe" automatically.
+  - "saveDye" can be `0` *(don't save equipped dye)* or `1` *(save equipped dye)*. 
+  - "saveHBDye" is 4 hbits, each corresponding to a different HB slot dye: *(left-to-right)* Helm, Chest, Leggings, Cape. HBits can be `0` *(don't save the slot dye)*, `1` *(save the slot dye)*, or `x`/`X` *(save the slot as undye)*.
+  - "wardrobe" must be specified first for "saveDye" or "saveHBDye" to become accessible.
+  
   ***Aliases:*** `sav`, `register`, `tag`, `add`.
 
 #### Loading
@@ -70,7 +76,7 @@
 #### Deleting
 - `/vd delete "outfit" "optional:wardrobe"`\
   Removes the named outfit from save data.\
-  ***Aliases:*** `del`, `remove`, `burn`.
+  ***Aliases:*** `del`, `rmv`, `remove`, `burn`.
 
 #### Modifying
 - `/vd update "outfit" "optional:wardrobe" "optional:saveDye(bitFlag)" "optional:saveHBDye(hbitField)"`\
@@ -79,28 +85,39 @@
 
 <!-- -->
 - `/vd rename "outfitFrom" "optional:wardrobeFrom" "outfitTo" "optional:wardrobeTo"`\
-  Renames "outfitFrom" to "outfitTo". For 3 arguments: "outfitFrom" in "wardrobeFrom" is renamed to "outfitTo". For 4 arguments: "outfitFrom" in "wardrobeFrom" is renamed to "outfitTo" and moved to "wardrobeTo".\
+  Renames "outfitFrom" to "outfitTo".
+  - *At 3 arguments:* "outfitFrom" in "wardrobeFrom" is renamed to "outfitTo". 
+  - *At 4 arguments:* "outfitFrom" in "wardrobeFrom" is renamed to "outfitTo" and moved to "wardrobeTo".
+
   ***Aliases:*** `rnm`, `move`.
 
 <!-- -->
 - `/vd renameWardrobe "wardrobeFrom" "wardrobeTo"`\
-  Renames "wardrobeFrom" to "wardrobeTo". If "wardrobeTo" exists, "wardrobeFrom" is merged into "wardrobeTo" and "wardrobeTo"'s name is updated.\
+  Renames "wardrobeFrom" to "wardrobeTo".
+  - If "wardrobeTo" exists, "wardrobeFrom" is merged into "wardrobeTo" and "wardrobeTo"'s name is updated.
+
   ***Aliases:*** `rnw`, `renameWdr`, `migrate`, `merge`.
 
 #### Browsing
 - `/vd list "optional:wardrobe" "optional:outfit"`\
-  Lists all saved outfits within a given wardrobe, comma separated. Providing "outfit" in addition to "wardrobe" shows results for nearest match. "wardrobe" can be nearest matched.\
-  ***Aliases:*** `lst`, `browse`.
+  Lists all saved outfits within a given wardrobe, comma separated. "wardrobe" can be nearest matched. 
+  - Providing "outfit" in addition to "wardrobe" shows results for nearest match.
+    
+  ***Aliases:*** `lst`, `browse`, `search`.
 
 <!-- -->
-- `/vd listall`\
-  Lists all saved outfits by wardrobe, as if you called `/vd list` for every wardrobe.\
-  ***Aliases:*** `lsa`, `browseAll`.
+- `/vd listAll "optional:outfit"`\
+  Lists all saved outfits by wardrobe, as if you called `/vd list` for every wardrobe.
+  - Providing "outfit" shows results for nearest match.
+
+  ***Aliases:*** `lsa`, `browseAll`, `searchAll`.
 
 <!-- -->
-- `/vd listwardrobe "optional:wardrobe"`\
-  Lists all wardrobes in save data, comma separated. Providing "wardrobe" shows results for nearest match. Ignores `Default Wardrobe`.\
-  ***Aliases:*** `lsw`, `listWdr`, `listWardrobes`, `browseWdr`, `browseWardrobe`, `browseWardrobes`.
+- `/vd listWardrobe "optional:wardrobe"`\
+  Lists all wardrobes in save data, comma separated. 
+  - Providing "wardrobe" shows results for nearest match. Ignores `Default Wardrobe`.
+    
+  ***Aliases:*** `lsw`, `listWdr`, `listWardrobes`, `browseWdr`, `browseWardrobe`, `browseWardrobes`, `searchWdr`, `searchWardrobe`, `searchWardrobes`.
 
 #### Refreshing
 - `/vd reload`\
@@ -125,10 +142,13 @@
 
 #### Behavior Options
 - `Toggle Wardrobe First Syntax` *(Toggle)*\
-  Switches around the chat command syntax from `"outfit" "optional:wardrobe"` to `"optional:wardrobe" "outfit"` while enabled. This setting is hidden while `Always Use Default Wardrobe` is active.
+  Switches around the chat command syntax from `"outfit" "optional:wardrobe"` to `"optional:wardrobe" "outfit"` while enabled.
+  - This setting is hidden while `Always Use Default Wardrobe` is active.
 
 - `Invert Empty/Hidden Slot Behavior` *(Toggle)*\
-  Swaps the behavior of empty and hidden vanity slots when saving outfits. While enabled, empty slots will clear the slot on load while hidden slots will leave it as-is. Only affects how outfits are saved, not how they're loaded; this toggle has no effect on existing outfit behavior.
+  Swaps the behavior of empty and hidden vanity slots when saving outfits. \
+  While enabled, empty slots will clear the slot on load while hidden slots will leave it as-is. 
+  Only affects how outfits are saved, not how they're loaded; this toggle has no effect on existing outfit behavior.
 
 <!-- -->
 - `Nearest Match Length` *(AdvancedSlider)*\
@@ -136,14 +156,16 @@
   ***Range:*** 1 - 10
 
 - `Secondary Match Distance` *(AdvancedSlider)*\
-  Sets the maximum Levenshtein distance allowed for the secondary nearest match method. Strings further than this value from the term to match are not considered.\
+  Sets the maximum Levenshtein distance allowed for the secondary nearest match method. Strings further than this value from the string to match are not considered.\
   ***Range:*** 1 - 10
 
 <!-- -->
 - `Homebrewery Dye HBit Field Order` *(Dropdown)*\
-  Changes which slot each hbit corresponds to for `"optional:saveHBDye(hbitField)"`. This setting is hidden when Homebrewery is not detected.\
+  Changes which slot each hbit corresponds to for `"optional:saveHBDye(hbitField)"`. 
+  - This setting is hidden when a supported version of Homebrewery is not detected.
+
   ***Options:*** `HeCpChLg`, `HeChCpLg`, `HeChLgCp`.\
-  *(`He` = Helm, `Ch` = Chest, `Lg` = Leggings, `Cp` = Cape)*
+  *(*`He` *= Helm,* `Ch` *= Chest,* `Lg` *= Leggings,* `Cp` *= Cape)*
 
 #### Accessibility / Customization
 - `Color of Outfit Names` & `Color of Wardrobe Names` *(Dropdown)*\
@@ -159,8 +181,8 @@
   - `""` leaves the slot as-is on load, while `null` clears it.
   - `null` "SlotDye" leaves the slot as-is on load.
   - `null` "DyeInfo" undyes the slot on load.
-  - `JsonFormatting` in the config file can change the JSON file's formatting.
-  - When "SlotDye" and "Dye" having matching color parameters, "SlotDye" is set to `null`.
+  - When "SlotDye" evaluates to "Dye", "SlotDye" is set to `null`.
+  - File formatting can be changed under `Misc > JsonFormatting` in the config file.
 
 <!-- -->
 - There is no limit to the number of outfits or wardrobes saved.
@@ -180,7 +202,7 @@
 <img src="https://gcdn.thunderstore.io/live/repository/icons/Catman232-Homebrewery-4.7.42.png" width="32"/> [Homebrewery](https://thunderstore.io/c/atlyss/p/Catman232/Homebrewery/): Enables saving/loading of HB's per slot dyes. **\[OPTIONAL\]**
 
 <!-- -->
-<img src="https://ccdn.thunderstore.io/live/repository/icons/Tanuki-Tanuki_Atlyss-2.4.0.png" width="32"/> [Tanuki Atlyss](): Overrides AtlyssCommandLib's `/help` command. **\[CONFLICT\]**
+<img src="https://ccdn.thunderstore.io/live/repository/icons/Tanuki-Tanuki_Atlyss-2.4.0.png" width="32"/> [Tanuki Atlyss](https://thunderstore.io/c/atlyss/p/Tanuki/Tanuki_Atlyss/): Overrides AtlyssCommandLib's `/help` command. **\[CONFLICT\]**
 
 ---
 ## Credits

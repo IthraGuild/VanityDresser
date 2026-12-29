@@ -20,7 +20,8 @@ internal static class CommandsHelper
         "use"];
     internal const string CmdDelete = "delete";
     internal static readonly string[] CmdDeleteAlias = 
-        ["del", 
+        ["del",
+        "rmv",
         "remove", 
         "burn"];
     internal const string CmdUpdate = "update";
@@ -42,11 +43,13 @@ internal static class CommandsHelper
     internal const string CmdList = "list";
     internal static readonly string[] CmdListAlias = 
         ["lst", 
-        "browse"];
+        "browse",
+        "search"];
     internal const string CmdListAll = "listAll";
     internal static readonly string[] CmdListAllAlias = 
         ["lsa", 
-        "browseAll"];
+        "browseAll",
+        "searchAll"];
     internal const string CmdListWardrobe = "listWardrobe";
     internal static readonly string[] CmdListWardrobeAlias =
         ["lsw",
@@ -54,7 +57,10 @@ internal static class CommandsHelper
         "listWardrobes",
         "browseWdr",
         "browseWardrobe",
-        "browseWardrobes"];
+        "browseWardrobes",
+        "searchWdr",
+        "searchWardrobe",
+        "searchWardrobes"];
     internal const string CmdReload = "reload";
     internal static readonly string[] CmdReloadAlias = 
         ["rld", 
@@ -125,7 +131,7 @@ internal static class CommandsHelper
     internal const string TermWardrobe = "\"wardrobe\"";
     internal const string TermOptionalWardrobe = "\"optional:wardrobe\"";
     internal const string TermOutfit = "\"outfit\"";
-    private const string TermOptionalOutfit = "\"optional:outfit\"";
+    internal const string TermOptionalOutfit = "\"optional:outfit\"";
     private const string TermOptionalBitFlag = "\"optional:saveDye(bitFlag)\"";
     internal const string TermOptionalHBitField = "\"optional:saveHBDye(hbitField)\"";
 

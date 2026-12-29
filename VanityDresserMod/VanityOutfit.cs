@@ -47,7 +47,7 @@ internal class VanityOutfit
         
         if (VanityDresser.HomebreweryPresent)
         {
-            GetHomebrewerySlotDyeInfo(saveHbDye ?? new HomebrewerySlotDyeState(true));
+            GetHomebrewerySlotDyeInfo(saveHbDye ?? new HomebrewerySlotDyeState(saveDye));
         }
     }
 

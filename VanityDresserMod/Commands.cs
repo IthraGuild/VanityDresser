@@ -99,8 +99,8 @@ internal class Commands
         commandRoot.RegisterAlias(CmdListAlias, _listCommand);
         commandRoot.RegisterAlias(CmdListAllAlias,
             commandRoot.RegisterCommand(CmdListAll, 
-                "Lists all outfits by wardrobe.",
-                $"{ClrTxt($"{TermUsage}{CmdRoot} {CmdListAll}", ClrMsg)}",
+                "Lists all outfits by wardrobe. Can also search by nearest match.",
+                $"{ClrTxt($"{TermUsage}{CmdRoot} {CmdListAll} {TermOptionalOutfit}", ClrMsg)}",
                 ListAllCommand));
         commandRoot.RegisterAlias(CmdListWardrobeAlias,
             commandRoot.RegisterCommand(CmdListWardrobe,
@@ -371,17 +371,24 @@ internal class Commands
 
     private bool ListAllCommand(Caller caller, string[] args)
     {
-        if (args.Length != 0)
+        string? outfit = null;
+        switch (args.Length)
         {
-            Utils.NotifyCaller(caller, InvalidArgLength("0", args.Length));
-            return false;
+            case 0:
+                break;
+            case 1:
+                outfit = args[0];
+                break;
+            default:
+                Utils.NotifyCaller(caller, InvalidArgLength("0", args.Length));
+                return false;
         }
         
         var message = new StringBuilder();
         message.AppendLine($"{ClrTxt("All outfits:", ClrMsg)}");
         foreach (var entry in Data.GetAllWardrobeNames(null))
         {
-            ListOutfits(ref message, entry, null);
+            ListOutfits(ref message, entry, outfit);
             message.AppendLine();
         }
         
